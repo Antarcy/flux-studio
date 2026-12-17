@@ -1,0 +1,22 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+
+# --- Runtime state (server pid, logs, engine temp) ---
+studio.pid
+logs/
+tmp/
+
+# --- Generated user data (not source): image + 3D galleries ---
+gallery/
+gallery3d/
+
+# --- Compiled launcher (rebuild from launcher.cs) ---
+Flux Studio.exe
+
+# --- OS / editor cruft ---
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp

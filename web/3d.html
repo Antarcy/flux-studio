@@ -1,0 +1,1274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flux Studio · 3D — TRELLIS.2 asset forge 🧊</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%F0%9F%A7%8A%3C/text%3E%3C/svg%3E">
+<script type="importmap">
+{ "imports": {
+    "three": "/vendor/three/three.module.min.js",
+    "three/addons/": "/vendor/three/jsm/"
+} }
+</script>
+<style>
+  :root{
+    --bg:#0b0b14; --bg2:#12121f; --panel:#161627cc; --line:#2a2a45;
+    --txt:#e8e8f4; --dim:#9a9ab8; --acc:#a78bfa; --acc2:#22d3ee; --pink:#f472b6;
+    --ok:#34d399; --warn:#fbbf24; --err:#f87171; --rad:16px;
+    --gold:#facc15;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  [hidden]{display:none !important}
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(1200px 600px at 85% -10%, #2a1a4d55, transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, #0e3a4a55, transparent 60%),
+      var(--bg);
+    color:var(--txt);
+    font:15px/1.5 "Segoe UI", system-ui, sans-serif;
+    min-height:100vh;
+  }
+  button,input,select{font:inherit; color:inherit}
+  button{cursor:pointer; border:none; border-radius:10px; background:none}
+  button:disabled{opacity:.45; cursor:not-allowed}
+  a{color:var(--acc)}
+  :focus-visible{outline:2px solid var(--acc2); outline-offset:2px; border-radius:6px}
+
+  /* ---------- top bar ---------- */
+  header{
+    display:flex; align-items:center; gap:14px;
+    padding:12px 22px; border-bottom:1px solid var(--line);
+    background:#0b0b1499; backdrop-filter:blur(10px);
+    position:sticky; top:0; z-index:30;
+  }
+  header h1{font-size:18px; font-weight:700; letter-spacing:.3px; display:flex; align-items:center; gap:8px; white-space:nowrap}
+  .spark{display:inline-block; animation:twinkle 2.4s ease-in-out infinite}
+  @keyframes twinkle{0%,100%{opacity:1; transform:scale(1) rotate(0deg)}50%{opacity:.55; transform:scale(.82) rotate(-8deg)}}
+  .grad3d{background:linear-gradient(90deg,var(--gold),var(--pink)); -webkit-background-clip:text; background-clip:text; color:transparent}
+  .head-right{margin-left:auto; display:flex; align-items:center; gap:10px}
+  .pill{
+    display:flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px;
+    border:1px solid var(--line); background:var(--panel); font-size:13px;
+    color:var(--dim); white-space:nowrap;
+  }
+  .pill .dot{width:9px; height:9px; border-radius:50%; background:var(--dim); flex:none}
+  .pill.ok{color:var(--ok)} .pill.ok .dot{background:var(--ok); box-shadow:0 0 8px var(--ok)}
+  .pill.warn{color:var(--warn)} .pill.warn .dot{background:var(--warn); animation:pulse 1.2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  .gpu-chip{
+    font-size:12px; color:var(--dim); border:1px solid var(--line);
+    padding:5px 10px; border-radius:999px; background:var(--panel); white-space:nowrap;
+  }
+  .back{
+    text-decoration:none; font-size:13px; color:var(--dim);
+    border:1px solid var(--line); background:var(--panel);
+    padding:6px 13px; border-radius:999px; transition:.2s; white-space:nowrap;
+  }
+  .back:hover{color:var(--txt); border-color:var(--acc)}
+
+  /* ---------- layout ---------- */
+  .layout{
+    display:grid; grid-template-columns:340px minmax(0,1fr) 300px;
+    gap:16px; padding:16px 18px; max-width:1720px; margin:0 auto;
+    align-items:start;
+  }
+  .panel{position:sticky; top:72px; max-height:calc(100vh - 90px); overflow-y:auto; padding-right:2px}
+  .panel::-webkit-scrollbar{width:9px}
+  .panel::-webkit-scrollbar-thumb{background:#2a2a45; border-radius:99px; border:2px solid transparent; background-clip:content-box}
+  .panel::-webkit-scrollbar-thumb:hover{background:#3a3a5c; background-clip:content-box}
+  .ptitle{font-size:16px; font-weight:700; letter-spacing:.4px; margin:2px 2px 12px; display:flex; align-items:center; gap:8px}
+  .count{
+    font-size:11.5px; font-weight:700; color:var(--acc); background:#a78bfa22;
+    border:1px solid #a78bfa44; padding:1px 8px; border-radius:999px;
+  }
+  .card{
+    background:var(--panel); border:1px solid var(--line);
+    border-radius:var(--rad); padding:16px; backdrop-filter:blur(8px);
+  }
+  .card + .card{margin-top:12px}
+  .lbl{display:block; font-size:11.5px; color:var(--dim); text-transform:uppercase; letter-spacing:.9px; margin-bottom:7px}
+  .lbl.inline{margin:0}
+  .hint{font-size:12px; color:var(--dim); margin-top:6px}
+  .hint.center{text-align:center}
+
+  /* ---------- drop zone ---------- */
+  .drop{
+    border:2px dashed var(--line); border-radius:12px; padding:18px 14px;
+    text-align:center; color:var(--dim); cursor:pointer; min-height:150px;
+    display:flex; align-items:center; justify-content:center;
+    transition:border-color .2s, background .2s;
+  }
+  .drop:hover,.drop.over,.drop:focus-visible{border-color:var(--acc); background:#a78bfa0d}
+  .drop.over{border-color:var(--gold); background:#facc150d}
+  .drop-ico{font-size:30px; margin-bottom:6px}
+  .drop-main{font-size:14px; color:var(--txt); font-weight:600}
+  .drop-sub{font-size:12px; margin-top:4px}
+  #dropPreview{position:relative; width:100%}
+  #previewImg{
+    max-width:100%; max-height:210px; object-fit:contain; display:block; margin:0 auto;
+    border-radius:10px; border:1px solid var(--line); background:#0d0d1a;
+  }
+  .thumb-rm{
+    position:absolute; top:-8px; right:-8px; width:24px; height:24px; border-radius:50%;
+    background:#000d; color:var(--txt); border:1px solid var(--line);
+    font-size:13px; line-height:1; display:flex; align-items:center; justify-content:center; padding:0;
+  }
+  .thumb-rm:hover{color:var(--err); border-color:var(--err)}
+
+  /* ---------- quality / toggles / seed ---------- */
+  .seg{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:4px;
+    background:#0d0d1a; border:1px solid var(--line); border-radius:12px; padding:4px;
+  }
+  .seg button{padding:8px 4px; border-radius:9px; font-size:13px; font-weight:600; color:var(--dim); transition:.15s}
+  .seg button:hover{color:var(--txt)}
+  .seg button.on{
+    background:linear-gradient(135deg,#a78bfa33,#22d3ee22); color:var(--txt);
+    box-shadow:inset 0 0 0 1px #a78bfa66;
+  }
+  .blurb{font-size:12px; color:var(--dim); margin:8px 2px 14px; min-height:18px}
+  .row{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:4px}
+  .switch{position:relative; display:inline-block; width:42px; height:23px; flex:none}
+  .switch input{position:absolute; inset:0; width:100%; height:100%; opacity:0; margin:0; cursor:pointer; z-index:2}
+  .switch .track{position:absolute; inset:0; border-radius:999px; background:#0d0d1a; border:1px solid var(--line); transition:.2s}
+  .switch .track::after{
+    content:""; position:absolute; top:2px; left:2px; width:17px; height:17px; border-radius:50%;
+    background:var(--dim); transition:transform .2s, background .2s;
+  }
+  .switch input:checked + .track{background:#a78bfa2e; border-color:var(--acc)}
+  .switch input:checked + .track::after{transform:translateX(19px); background:var(--acc)}
+  .switch input:disabled{cursor:not-allowed}
+  .switch input:disabled + .track{opacity:.4}
+  .switch input:focus-visible + .track{outline:2px solid var(--acc2); outline-offset:2px}
+  .seedrow{display:flex; align-items:center; gap:10px}
+  .seedrow input{
+    width:130px; background:#0d0d1a; border:1px solid var(--line); border-radius:10px;
+    padding:8px 10px; outline:none; transition:border .2s;
+  }
+  .seedrow input:focus{border-color:var(--acc)}
+  .seedrow .hint{margin:0}
+
+  /* ---------- generate button ---------- */
+  .generate{
+    display:block; width:100%; margin-top:12px; padding:14px;
+    border-radius:14px; font-size:16px; font-weight:800; letter-spacing:.3px;
+    background:linear-gradient(135deg,#fde047,var(--gold) 55%,#eab308);
+    color:#221a02;
+    box-shadow:0 6px 26px #facc1533, inset 0 1px 0 #ffffff88;
+    transition:transform .12s, box-shadow .2s;
+  }
+  .generate:hover:not(:disabled){transform:translateY(-1px); box-shadow:0 10px 34px #facc1555, inset 0 1px 0 #ffffff88}
+  .generate:active:not(:disabled){transform:translateY(0) scale(.99)}
+  .generate.cancel{
+    background:linear-gradient(135deg,#fca5a5,var(--err)); color:#2d0505;
+    box-shadow:0 6px 26px #f8717133, inset 0 1px 0 #ffffff66;
+  }
+
+  /* ---------- model download card ---------- */
+  .dl-card{border-color:#fbbf2455; background:linear-gradient(180deg,#fbbf240d,var(--panel))}
+  .dl-card h3{font-size:14.5px; margin-bottom:6px}
+  .dlrow{margin-top:10px}
+  .dlrow-top{display:flex; justify-content:space-between; gap:8px; font-size:12.5px; margin-bottom:4px}
+  .dlname{color:var(--txt); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .dlsize{color:var(--dim); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .dlbar{height:7px; border-radius:999px; background:#0d0d1a; border:1px solid var(--line); overflow:hidden}
+  .dlbar.big{height:10px; flex:1}
+  .dlfill{height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,var(--warn),var(--gold)); transition:width .4s}
+  .dlrow.bad .dlfill{background:var(--err)}
+  .dlrow.bad .dlsize{color:var(--err)}
+  .dltotal{display:flex; align-items:center; gap:10px; margin-top:14px}
+  #dlOverallPct{font-size:12px; color:var(--dim); font-variant-numeric:tabular-nums; min-width:34px; text-align:right}
+  .dlerr{color:var(--err); font-size:12.5px; margin-top:10px; word-break:break-word}
+  .btn{
+    padding:9px 18px; border-radius:10px; font-weight:600; font-size:13.5px;
+    background:#1d1d33; border:1px solid var(--line); color:var(--txt); transition:.2s;
+  }
+  .btn:hover:not(:disabled){border-color:var(--acc); box-shadow:0 0 12px #a78bfa33}
+  .btn.wide{width:100%; margin-top:10px}
+
+  /* ---------- center stage ---------- */
+  .stage{position:relative; min-height:calc(100vh - 100px); overflow:hidden; display:flex}
+  .state{
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:10px; padding:30px; text-align:center;
+  }
+  .state h2{font-size:22px; font-weight:700}
+  .state p{color:var(--dim); max-width:440px}
+  .bigcube{width:110px; height:110px; opacity:.9; margin-bottom:6px; animation:floaty 5s ease-in-out infinite}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+
+  /* generating state */
+  .sparkbig{font-size:34px; animation:bounce 1.1s cubic-bezier(.3,0,.2,1) infinite}
+  @keyframes bounce{
+    0%,100%{transform:translateY(0) scale(1)}
+    45%{transform:translateY(-14px) scale(1.08)}
+    60%{transform:translateY(0) scale(.96)}
+  }
+  .phase{font-size:14px; color:var(--txt); min-height:21px}
+  .bar{
+    width:min(420px, 80%); height:14px; border-radius:999px;
+    background:#0d0d1a; border:1px solid var(--line);
+    overflow:hidden; position:relative; margin-top:6px;
+  }
+  .bar .fill{
+    height:100%; width:3%; border-radius:999px; position:relative; overflow:hidden;
+    background:linear-gradient(90deg,var(--acc),var(--acc2) 60%,var(--gold));
+    transition:width .5s cubic-bezier(.4,0,.2,1);
+  }
+  .bar .fill::after{
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(100deg, transparent 15%, #ffffff70 50%, transparent 85%);
+    transform:translateX(-101%);
+    animation:sweep 1.5s ease-in-out infinite;
+  }
+  @keyframes sweep{to{transform:translateX(101%)}}
+  .pct{font-size:13px; color:var(--dim); font-variant-numeric:tabular-nums; min-height:19px}
+
+  /* error state */
+  .errico{font-size:34px}
+  .errmsg{color:var(--err); font-size:13.5px; word-break:break-word}
+
+  /* viewer state */
+  #stViewer{flex:1; display:flex; min-width:0}
+  #viewerWrap{
+    position:relative; flex:1; min-height:420px; border-radius:12px; overflow:hidden;
+    background:radial-gradient(600px 380px at 50% 30%, #1c1c3355, transparent 70%);
+  }
+  #viewerWrap canvas{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none}
+  .toolbar{position:absolute; top:12px; right:12px; display:flex; gap:8px; z-index:5}
+  .tbtn{
+    padding:7px 12px; font-size:12.5px; font-weight:600; text-decoration:none;
+    background:#12121fcc; border:1px solid var(--line); border-radius:10px; color:var(--txt);
+    backdrop-filter:blur(6px); transition:.15s; display:inline-block;
+  }
+  .tbtn:hover{border-color:var(--acc); color:#fff}
+  .tbtn.on{border-color:var(--gold); color:var(--gold)}
+  .stats{position:absolute; left:12px; bottom:12px; display:flex; flex-wrap:wrap; gap:6px; z-index:5; max-width:70%}
+  .chip{
+    font-size:11.5px; color:var(--dim); background:#12121fcc; border:1px solid var(--line);
+    padding:4px 9px; border-radius:999px; backdrop-filter:blur(6px);
+  }
+  .vload{
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    display:flex; align-items:center; gap:9px; font-size:13.5px; color:var(--dim);
+    background:#12121fdd; border:1px solid var(--line); padding:10px 16px; border-radius:12px; z-index:6;
+  }
+  .spin{
+    width:15px; height:15px; border-radius:50%; flex:none;
+    border:2px solid var(--line); border-top-color:var(--acc);
+    animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .vhint{
+    position:absolute; bottom:12px; right:12px; font-size:11px; color:var(--dim);
+    opacity:.75; z-index:4; pointer-events:none;
+  }
+
+  /* ---------- assets grid ---------- */
+  .agrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(118px,1fr)); gap:10px}
+  .acard{
+    position:relative; border:1px solid var(--line); border-radius:12px; overflow:hidden;
+    background:var(--bg2); cursor:pointer; transition:border-color .15s, transform .15s;
+  }
+  .acard:hover,.acard:focus-visible{border-color:var(--acc); transform:translateY(-2px)}
+  .athumb{
+    position:relative; aspect-ratio:1; overflow:hidden;
+    background:radial-gradient(120px 90px at 50% 40%, #1e1e36, #101020);
+  }
+  .athumb img{width:100%; height:100%; object-fit:contain; display:block}
+  .abadge{
+    position:absolute; top:6px; left:6px; font-size:10px; font-weight:700; letter-spacing:.4px;
+    text-transform:uppercase; padding:2px 7px; border-radius:999px;
+    background:#0b0b14cc; border:1px solid var(--line); color:var(--dim); backdrop-filter:blur(4px);
+  }
+  .abadge.draft{color:var(--acc2); border-color:#22d3ee55}
+  .abadge.standard{color:var(--acc); border-color:#a78bfa55}
+  .abadge.high{color:var(--gold); border-color:#facc1555}
+  .ameta{padding:7px 9px; font-size:11px; color:var(--dim); line-height:1.35; border-top:1px solid var(--line)}
+  .aactions{
+    position:absolute; inset:auto 0 0 0; display:flex; gap:5px; padding:7px;
+    background:linear-gradient(transparent, #0b0b14ee 40%);
+    opacity:0; transform:translateY(6px); transition:opacity .15s, transform .15s;
+  }
+  .acard:hover .aactions,.acard:focus-within .aactions{opacity:1; transform:translateY(0)}
+  .aactions button,.aactions a{
+    flex:1; padding:5px 2px; font-size:11px; font-weight:600; text-align:center; text-decoration:none;
+    background:#16162bdd; border:1px solid var(--line); border-radius:7px; color:var(--txt); transition:.15s;
+  }
+  .aactions button:hover,.aactions a:hover{border-color:var(--acc)}
+  .aactions [data-act="delete"]:hover{border-color:var(--err); color:var(--err)}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed; left:50%; bottom:26px; transform:translate(-50%, 16px);
+    background:#16162bee; border:1px solid var(--line); color:var(--txt);
+    padding:10px 18px; border-radius:12px; font-size:13.5px; z-index:60;
+    opacity:0; pointer-events:none; transition:opacity .25s, transform .25s;
+    max-width:min(520px, 90vw); backdrop-filter:blur(8px);
+    box-shadow:0 8px 30px #00000066;
+  }
+  .toast.show{opacity:1; transform:translate(-50%, 0)}
+  .toast.bad{border-color:#f8717166; color:#fecaca}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:1100px){
+    .layout{grid-template-columns:1fr; padding:12px}
+    .panel{position:static; max-height:none; overflow:visible}
+    .stage{min-height:62vh}
+    #viewerWrap{min-height:380px}
+    .gpu-chip{display:none}
+  }
+  @media (max-width:560px){
+    header{padding:10px 12px}
+    header h1{font-size:15px}
+    .back{padding:5px 9px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1><span class="spark" aria-hidden="true">✨</span> Flux Studio <span aria-hidden="true">·</span> <span class="grad3d">3D</span></h1>
+  <div class="head-right">
+    <span class="gpu-chip" id="gpuChip" hidden></span>
+    <div class="pill" id="enginePill" title="TRELLIS engine state — passive readout. The engine only wakes when you generate.">
+      <span class="dot" aria-hidden="true"></span><span id="engineLabel">Engine idle</span>
+    </div>
+    <a class="back" href="/">← 2D Studio</a>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- ================= left: generator ================= -->
+  <aside class="panel" id="genPanel" aria-label="Generator">
+    <h2 class="ptitle">Generator</h2>
+
+    <section class="card dl-card" id="dlCard" hidden aria-label="TRELLIS model download">
+      <h3>🧩 TRELLIS.2 models needed</h3>
+      <p class="hint">The generation models aren't installed yet. Download them once — they stay on disk afterwards.</p>
+      <div id="dlList"></div>
+      <div class="dltotal">
+        <div class="dlbar big"><div class="dlfill" id="dlOverall" style="width:0%"></div></div>
+        <span id="dlOverallPct"></span>
+      </div>
+      <p class="dlerr" id="dlError" hidden></p>
+      <button class="btn wide" id="dlBtn" type="button">⬇ Download TRELLIS.2 models</button>
+    </section>
+
+    <section class="card">
+      <label class="lbl" id="dropLbl">Reference image</label>
+      <div class="drop" id="drop" role="button" tabindex="0" aria-labelledby="dropLbl" aria-describedby="dropHint">
+        <div id="dropEmpty">
+          <div class="drop-ico" aria-hidden="true">🖼️</div>
+          <div class="drop-main">Drop an image to generate a 3D model</div>
+          <div class="drop-sub" id="dropHint">PNG · JPG · WEBP — or click to browse, or paste</div>
+        </div>
+        <div id="dropPreview" hidden>
+          <img id="previewImg" alt="Selected reference image">
+          <button class="thumb-rm" id="rmImg" type="button" aria-label="Remove image" title="Remove image">×</button>
+        </div>
+      </div>
+      <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" hidden>
+    </section>
+
+    <section class="card">
+      <label class="lbl" id="qualLbl">Quality</label>
+      <div class="seg" role="group" aria-labelledby="qualLbl">
+        <button type="button" data-f="draft" aria-pressed="false">Draft</button>
+        <button type="button" data-f="standard" class="on" aria-pressed="true">Standard</button>
+        <button type="button" data-f="high" aria-pressed="false">High</button>
+      </div>
+      <p class="blurb" id="fidelityBlurb">game-ready mesh + baked PBR textures — ~3-5 min</p>
+
+      <div class="row" id="bgRow">
+        <label class="lbl inline" for="bgToggle">Remove background</label>
+        <span class="switch">
+          <input type="checkbox" id="bgToggle" checked>
+          <span class="track" aria-hidden="true"></span>
+        </span>
+      </div>
+      <p class="hint" id="bgHint" hidden>BiRefNet model not installed</p>
+
+      <label class="lbl" for="seed" style="margin-top:12px">Seed</label>
+      <div class="seedrow">
+        <input type="number" id="seed" value="-1" min="-1" max="2147483647" step="1" inputmode="numeric">
+        <span class="hint">−1 = random</span>
+      </div>
+    </section>
+
+    <button class="generate" id="genBtn" type="button" aria-label="Generate a 3D model">⚡ Generate</button>
+    <p class="hint center" id="genHint" aria-live="polite"></p>
+  </aside>
+
+  <!-- ================= center: stage ================= -->
+  <section class="stage card" id="stage" aria-label="Preview stage">
+
+    <div class="state" id="stEmpty">
+      <svg class="bigcube" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="cg" x1="0" y1="0" x2="120" y2="120">
+            <stop stop-color="#a78bfa"/><stop offset="1" stop-color="#22d3ee"/>
+          </linearGradient>
+        </defs>
+        <path d="M60 12 L104 37 V87 L60 112 L16 87 V37 Z" stroke="url(#cg)" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M16 37 L60 62 L104 37 M60 62 V112" stroke="url(#cg)" stroke-width="3" stroke-linejoin="round"/>
+      </svg>
+      <h2>Ready for a new 3D model?</h2>
+      <p>Drop an image to scan it into a game-ready 3D asset.</p>
+    </div>
+
+    <div class="state" id="stBusy" hidden>
+      <div class="sparkbig" aria-hidden="true">✨</div>
+      <h2>Forging your 3D model…</h2>
+      <p class="phase" id="jobPhase" role="status" aria-live="polite">queuing…</p>
+      <div class="bar" id="jobBar" role="progressbar" aria-label="Generation progress"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="fill" id="jobFill" style="width:3%"></div>
+      </div>
+      <div class="pct" id="jobPct" aria-hidden="true"></div>
+      <p class="hint" id="warmHint" hidden>🔥 First run — the TRELLIS engine is warming up, this can take a minute.</p>
+    </div>
+
+    <div class="state" id="stError" hidden>
+      <div class="errico" aria-hidden="true">⚠️</div>
+      <h2>Generation failed</h2>
+      <p class="errmsg" id="errMsg"></p>
+      <button class="btn" id="retryBtn" type="button">↻ Try again</button>
+    </div>
+
+    <div id="stViewer" hidden>
+      <div id="viewerWrap">
+        <div class="toolbar" role="toolbar" aria-label="Viewer controls">
+          <a class="tbtn" id="dlGlb" href="#" download>⬇ Download .glb</a>
+          <button class="tbtn" id="resetView" type="button">⌖ Reset view</button>
+          <button class="tbtn" id="wireBtn" type="button" aria-pressed="false">◇ Wireframe</button>
+        </div>
+        <div class="stats" id="stats" hidden></div>
+        <div class="vload" id="vLoad" hidden><span class="spin" aria-hidden="true"></span> Loading model…</div>
+        <div class="vhint" aria-hidden="true">drag to orbit · scroll to zoom · right-drag to pan</div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ================= right: assets ================= -->
+  <aside class="panel" id="assetsPanel" aria-label="My assets">
+    <h2 class="ptitle">My Assets <span class="count" id="assetCount">0</span></h2>
+    <div class="agrid" id="agrid"></div>
+    <p class="hint center" id="agridEmpty">No assets yet — generate your first 3D model.</p>
+  </aside>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ============================== helpers ============================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const fmt = n => (Number.isFinite(n) ? n : 0).toLocaleString('en-US');
+const fmtMB = mb => {
+  if (mb == null || !Number.isFinite(mb)) return '—';
+  if (mb >= 1024) return (mb / 1024).toFixed(1) + ' GB';
+  if (mb >= 10) return Math.round(mb) + ' MB';
+  return mb.toFixed(1) + ' MB';
+};
+const escapeHtml = s => String(s).replace(/[&<>"']/g,
+  c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+async function api(path, method = 'GET', body = null) {
+  const opt = { method };
+  if (body !== null) {
+    opt.headers = { 'Content-Type': 'application/json' };
+    opt.body = JSON.stringify(body);
+  }
+  const res = await fetch(path, opt);
+  let data = null;
+  try { data = await res.json(); } catch { /* empty body */ }
+  if (!res.ok) throw new Error((data && data.error) || `Request failed (HTTP ${res.status})`);
+  return data;
+}
+
+let toastTimer = 0;
+function toast(msg, bad = false) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (bad ? ' bad' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+const DEFAULT_BLURBS = {
+  draft: 'fast geometry preview — ~1-2 min',
+  standard: 'game-ready mesh + baked PBR textures — ~3-5 min',
+  high: 'max detail, normal + AO maps — ~5-8 min',
+};
+const PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96">' +
+  '<rect width="96" height="96" fill="#12121f"/>' +
+  '<path d="M48 18 74 33v30L48 78 22 63V33z" fill="none" stroke="#3a3a5c" stroke-width="3"/></svg>');
+
+/* ============================== state ============================== */
+const S = {
+  status: null,          // last /api/3d/status payload
+  gallery: [],           // asset records, newest first
+  fidelity: 'standard',
+  imageDataUrl: null,
+  bgTouched: false,
+  jobId: null,
+  pollTimer: 0,
+  pollFails: 0,
+  statusTimer: 0,
+  viewing: null,         // record currently in the viewer
+  wire: false,
+};
+
+/* cached hot-path elements */
+const elJobPhase = $('#jobPhase'), elJobFill = $('#jobFill'), elJobPct = $('#jobPct'),
+      elJobBar = $('#jobBar'), elWarmHint = $('#warmHint');
+
+/* ============================== status (passive) ============================== */
+async function refreshStatus() {
+  const s = await api('/api/3d/status');
+  S.status = s;
+  renderStatusPill(s);
+  renderFidelityBlurb();
+  renderBirefnet(s);
+  renderDlCard(s);
+  updateGenBtn();
+  return s;
+}
+
+function renderStatusPill(s) {
+  const pill = $('#enginePill');
+  pill.classList.remove('ok', 'warn');
+  if (s.engine === 'running') { pill.classList.add('ok'); $('#engineLabel').textContent = 'Engine running'; }
+  else if (s.engine === 'starting') { pill.classList.add('warn'); $('#engineLabel').textContent = 'Engine waking…'; }
+  else $('#engineLabel').textContent = 'Engine idle';
+  const gpu = $('#gpuChip');
+  if (s.gpu_free_mb != null) { gpu.hidden = false; gpu.textContent = 'GPU free ' + fmtMB(s.gpu_free_mb); }
+  else gpu.hidden = true;
+}
+
+function renderFidelityBlurb() {
+  const info = S.status && S.status.fidelity && S.status.fidelity[S.fidelity];
+  $('#fidelityBlurb').textContent = (info && info.blurb) || DEFAULT_BLURBS[S.fidelity] || '';
+}
+
+function renderBirefnet(s) {
+  const bg = $('#bgToggle');
+  if (!s.birefnet_present) {
+    bg.disabled = true;
+    bg.checked = false;
+    $('#bgRow').title = 'BiRefNet model not installed';
+    $('#bgHint').hidden = false;
+  } else {
+    bg.disabled = false;
+    $('#bgRow').title = '';
+    $('#bgHint').hidden = true;
+    if (!S.bgTouched) bg.checked = true;   // default on when available
+  }
+}
+
+/* ---- model download card (only while models are missing / downloading) ---- */
+function renderDlCard(s) {
+  const card = $('#dlCard');
+  const dl = s.download || { active: false, done: false, error: null, files: {} };
+  const show = !s.all_present || dl.active;
+  card.hidden = !show;
+  if (!show) return;
+
+  const missing = Object.values(s.models || {}).filter(m => m && m.required && !m.present);
+  const files = dl.files || {};
+  const keys = missing.length ? missing.map(m => m.key) : Object.keys(files);
+  const list = $('#dlList');
+  list.textContent = '';
+  let totalDone = 0, totalAll = 0;
+  for (const key of keys) {
+    const meta = (s.models || {})[key] || {};
+    const f = files[key] || {};
+    totalDone += f.done || 0;
+    totalAll += f.total || 0;
+    const pct = f.total ? Math.round((f.done / f.total) * 100) : 0;
+    const row = document.createElement('div');
+    row.className = 'dlrow' + (f.state === 'error' ? ' bad' : '');
+    row.innerHTML =
+      '<div class="dlrow-top">' +
+        `<span class="dlname">${escapeHtml(meta.label || key)}</span>` +
+        `<span class="dlsize">${f.total ? fmtMB(f.done) + ' / ' + fmtMB(f.total) : fmtMB(meta.expected)}</span>` +
+      '</div>' +
+      `<div class="dlbar"><div class="dlfill" style="width:${pct}%"></div></div>`;
+    list.appendChild(row);
+  }
+  const overall = totalAll ? Math.round((totalDone / totalAll) * 100) : 0;
+  $('#dlOverall').style.width = overall + '%';
+  $('#dlOverallPct').textContent = dl.active ? overall + '%' : '';
+  const btn = $('#dlBtn');
+  btn.disabled = dl.active;
+  btn.textContent = dl.active ? 'Downloading…' : '⬇ Download TRELLIS.2 models';
+  const err = $('#dlError');
+  if (dl.error) { err.hidden = false; err.textContent = dl.error; }
+  else err.hidden = true;
+}
+
+$('#dlBtn').addEventListener('click', async () => {
+  try { await api('/api/3d/download', 'POST', {}); }
+  catch (e) { return toast('Could not start the download: ' + e.message, true); }
+  refreshStatus().catch(() => {});
+});
+
+/* Passive status loop: 5s normally, 1.5s while a model download is active.
+   Never touches any engine-start endpoint — TRELLIS wakes lazily server-side. */
+function statusLoop() {
+  refreshStatus().catch(() => {}).finally(() => {
+    const active = S.status && S.status.download && S.status.download.active;
+    S.statusTimer = setTimeout(statusLoop, active ? 1500 : 5000);
+  });
+}
+
+/* ============================== gallery ============================== */
+async function loadGallery() {
+  const recs = await api('/api/3d/gallery');
+  S.gallery = Array.isArray(recs) ? recs : [];
+  renderAssets();
+}
+
+function fidelityLabel(f) {
+  const info = S.status && S.status.fidelity && S.status.fidelity[f];
+  if (info && info.label) return info.label;
+  return f ? f[0].toUpperCase() + f.slice(1) : '?';
+}
+
+function buildCard(rec) {
+  const card = document.createElement('article');
+  card.className = 'acard';
+  card.dataset.id = rec.id;
+  card.tabIndex = 0;
+  card.setAttribute('role', 'button');
+  card.setAttribute('aria-label', 'View ' + fidelityLabel(rec.fidelity) + ' 3D asset');
+
+  const thumb = document.createElement('div');
+  thumb.className = 'athumb';
+  const img = document.createElement('img');
+  img.loading = 'lazy';
+  img.decoding = 'async';
+  img.alt = 'Preview of generated 3D asset';
+  img.onerror = () => {
+    img.onerror = null;
+    img.src = rec.source ? '/gallery3d/' + rec.source : PLACEHOLDER;
+  };
+  img.src = rec.thumb ? '/gallery3d/' + rec.thumb : '/gallery3d/' + rec.source;
+
+  const badge = document.createElement('span');
+  badge.className = 'abadge ' + (rec.fidelity || '');
+  badge.textContent = fidelityLabel(rec.fidelity);
+
+  const actions = document.createElement('div');
+  actions.className = 'aactions';
+  actions.innerHTML =
+    '<button type="button" data-act="view">View</button>' +
+    `<a data-act="download" href="/gallery3d/${encodeURIComponent(rec.glb)}" download="${escapeHtml(rec.glb)}">⬇</a>` +
+    '<button type="button" data-act="delete" aria-label="Delete asset">🗑</button>';
+
+  thumb.append(img, badge, actions);
+
+  const meta = document.createElement('div');
+  meta.className = 'ameta';
+  meta.textContent = `${fmt(rec.faces)} faces · ${fmt(rec.verts)} verts · ${fmtMB(rec.size_mb)}`;
+
+  card.append(thumb, meta);
+  return card;
+}
+
+function renderAssets() {
+  const grid = $('#agrid');
+  grid.textContent = '';
+  const frag = document.createDocumentFragment();
+  for (const rec of S.gallery) frag.appendChild(buildCard(rec));
+  grid.appendChild(frag);
+  $('#agridEmpty').hidden = S.gallery.length > 0;
+  updateCount();
+}
+
+function prependCard(rec) {
+  $('#agrid').prepend(buildCard(rec));
+  $('#agridEmpty').hidden = true;
+  updateCount();
+}
+
+function updateCount() { $('#assetCount').textContent = S.gallery.length; }
+
+async function deleteAsset(rec, card) {
+  try { await api('/api/3d/delete', 'POST', { id: rec.id }); }
+  catch (e) { return toast('Delete failed: ' + e.message, true); }
+  S.gallery = S.gallery.filter(r => r.id !== rec.id);
+  card.remove();
+  updateCount();
+  $('#agridEmpty').hidden = S.gallery.length > 0;
+  if (S.viewing && S.viewing.id === rec.id) {
+    S.viewing = null;
+    disposeModel();
+    showState('empty');
+  }
+  toast('Asset deleted');
+}
+
+/* gallery events (delegated — grid is never rebuilt on polls) */
+$('#agrid').addEventListener('click', e => {
+  const card = e.target.closest('.acard');
+  if (!card) return;
+  const rec = S.gallery.find(r => r.id === card.dataset.id);
+  if (!rec) return;
+  const act = e.target.closest('[data-act]');
+  if (act) {
+    if (act.dataset.act === 'download') return;          // let the anchor work
+    e.preventDefault();
+    e.stopPropagation();
+    if (act.dataset.act === 'view') viewAsset(rec);
+    else if (act.dataset.act === 'delete') deleteAsset(rec, card);
+    return;
+  }
+  viewAsset(rec);
+});
+$('#agrid').addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('acard')) {
+    e.preventDefault();
+    e.target.click();
+  }
+});
+function viewAsset(rec) {
+  loadIntoViewer(rec).catch(err => toast(err.message, true));
+}
+
+/* ============================== image input ============================== */
+const OK_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+
+function setImageFromFile(file) {
+  if (!file) return;
+  if (!OK_TYPES.includes(file.type)) return toast('Unsupported file — use PNG, JPG or WEBP', true);
+  if (file.size > 20 * 1024 * 1024) return toast('Image too large (max 20 MB)', true);
+  const fr = new FileReader();
+  fr.onload = () => {
+    S.imageDataUrl = fr.result;
+    $('#previewImg').src = fr.result;
+    $('#dropEmpty').hidden = true;
+    $('#dropPreview').hidden = false;
+    updateGenBtn();
+  };
+  fr.onerror = () => toast('Could not read that file', true);
+  fr.readAsDataURL(file);
+}
+
+function clearImage() {
+  S.imageDataUrl = null;
+  $('#previewImg').removeAttribute('src');
+  $('#dropPreview').hidden = true;
+  $('#dropEmpty').hidden = false;
+  $('#fileInput').value = '';
+  updateGenBtn();
+}
+
+const drop = $('#drop');
+drop.addEventListener('click', () => $('#fileInput').click());
+drop.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#fileInput').click(); }
+});
+let dragDepth = 0;
+drop.addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; drop.classList.add('over'); });
+drop.addEventListener('dragover', e => e.preventDefault());
+drop.addEventListener('dragleave', e => {
+  e.preventDefault();
+  if (--dragDepth <= 0) { dragDepth = 0; drop.classList.remove('over'); }
+});
+drop.addEventListener('drop', e => {
+  e.preventDefault();
+  dragDepth = 0;
+  drop.classList.remove('over');
+  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) setImageFromFile(f);
+});
+$('#fileInput').addEventListener('change', e => {
+  setImageFromFile(e.target.files[0]);
+  e.target.value = '';
+});
+$('#rmImg').addEventListener('click', e => { e.stopPropagation(); clearImage(); });
+
+/* keep the browser from navigating when a file is dropped anywhere else */
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => e.preventDefault());
+window.addEventListener('paste', e => {
+  const items = e.clipboardData && e.clipboardData.items;
+  if (!items) return;
+  for (const it of items) {
+    if (it.kind === 'file' && OK_TYPES.includes(it.type)) {
+      const f = it.getAsFile();
+      if (f) { setImageFromFile(f); toast('Image pasted ✨'); }
+      return;
+    }
+  }
+});
+
+/* ============================== controls ============================== */
+$$('.seg button').forEach(b => b.addEventListener('click', () => {
+  S.fidelity = b.dataset.f;
+  $$('.seg button').forEach(x => {
+    const on = x === b;
+    x.classList.toggle('on', on);
+    x.setAttribute('aria-pressed', String(on));
+  });
+  renderFidelityBlurb();
+}));
+$('#bgToggle').addEventListener('change', () => { S.bgTouched = true; });
+
+function updateGenBtn() {
+  const btn = $('#genBtn');
+  const hint = $('#genHint');
+  if (S.jobId) {
+    btn.disabled = false;
+    btn.classList.add('cancel');
+    btn.textContent = '✕ Cancel job';
+    btn.setAttribute('aria-label', 'Cancel the running job');
+    hint.textContent = 'Generating… click to cancel. The job keeps running even if you browse around.';
+    return;
+  }
+  btn.classList.remove('cancel');
+  btn.textContent = '⚡ Generate';
+  btn.setAttribute('aria-label', 'Generate a 3D model');
+  const modelsOk = !S.status || S.status.all_present !== false;
+  btn.disabled = !S.imageDataUrl || !modelsOk;
+  if (!S.imageDataUrl) hint.textContent = 'Drop an image to enable Generate.';
+  else if (!modelsOk) hint.textContent = 'Install the TRELLIS.2 models first (card above).';
+  else hint.textContent = '';
+}
+
+/* ============================== generate + job polling ============================== */
+async function generate() {
+  if (S.jobId) return;
+  if (!S.imageDataUrl) return toast('Pick an image first', true);
+  let seed = parseInt($('#seed').value, 10);
+  if (!Number.isFinite(seed)) seed = -1;
+  seed = Math.max(-1, Math.min(2147483647, seed));
+  const bg = $('#bgToggle');
+  const body = {
+    image: S.imageDataUrl,
+    fidelity: S.fidelity,
+    seed,
+    remove_bg: !bg.disabled && bg.checked,
+  };
+  lastPhase = null; lastPct = -1;
+  elJobPhase.textContent = 'queuing…';
+  elJobFill.style.width = '3%';
+  elJobPct.textContent = '';
+  elJobBar.setAttribute('aria-valuenow', '0');
+  showState('busy');
+  try {
+    const r = await api('/api/3d/generate', 'POST', body);
+    S.jobId = r.job_id;
+    S.pollFails = 0;
+    updateGenBtn();
+    pollJob();
+  } catch (e) {
+    showState(S.viewing ? 'viewer' : 'empty');
+    toast('Generate failed: ' + e.message, true);
+  }
+}
+
+async function cancelJob() {
+  const btn = $('#genBtn');
+  btn.disabled = true;
+  btn.textContent = 'Cancelling…';
+  try { await api('/api/job/' + S.jobId + '/cancel', 'POST', {}); }
+  catch (e) { toast('Cancel failed: ' + e.message, true); }
+  // the poll loop picks up the cancelled state
+}
+$('#genBtn').addEventListener('click', () => { if (S.jobId) cancelJob(); else generate(); });
+$('#retryBtn').addEventListener('click', generate);
+
+/* ~900ms poll chain; stops on done/error/cancelled; tolerates brief network blips.
+   job.phase already carries the stage-weighted label and job.progress the
+   stage-weighted fraction (server maps sampler progress onto stage windows). */
+function pollJob() {
+  const id = S.jobId;
+  api('/api/job/' + id).then(job => {
+    if (S.jobId !== id) return;                 // superseded / cancelled locally
+    S.pollFails = 0;
+    renderJob(job);
+    if (job.state === 'done') return onJobDone(job);
+    if (job.state === 'error') return onJobError(job);
+    if (job.state === 'cancelled') return onJobCancelled();
+    S.pollTimer = setTimeout(pollJob, 900);
+  }).catch(() => {
+    if (S.jobId !== id) return;
+    if (++S.pollFails >= 6) {
+      return onJobError({ error: 'Lost contact with the server — is Flux Studio still running?' });
+    }
+    S.pollTimer = setTimeout(pollJob, 900);
+  });
+}
+
+let lastPhase = null, lastPct = -1;
+function renderJob(job) {
+  const phase = job.phase || 'working…';
+  if (phase !== lastPhase) { elJobPhase.textContent = phase; lastPhase = phase; }
+  const pct = job.progress == null ? null
+    : Math.max(0, Math.min(100, Math.round(job.progress * 100)));
+  if (pct !== lastPct) {
+    lastPct = pct;
+    elJobFill.style.width = (pct == null ? 3 : Math.max(pct, 3)) + '%';
+    elJobPct.textContent = pct == null ? '' : pct + '%';
+    elJobBar.setAttribute('aria-valuenow', String(pct == null ? 0 : pct));
+  }
+  const warm = !S.status || S.status.engine !== 'running';
+  elWarmHint.hidden = !warm;
+}
+
+function onJobDone(job) {
+  S.jobId = null;
+  updateGenBtn();
+  refreshStatus().catch(() => {});              // engine state may have changed
+  const rec = job.asset;
+  if (!rec) { showState(S.viewing ? 'viewer' : 'empty'); return; }
+  S.gallery = S.gallery.filter(r => r.id !== rec.id);
+  S.gallery.unshift(rec);
+  prependCard(rec);
+  loadIntoViewer(rec)
+    .then(() => captureThumb(rec))
+    .catch(err => toast('Asset saved, but the viewer failed: ' + err.message, true));
+}
+
+function onJobError(job) {
+  S.jobId = null;
+  updateGenBtn();
+  $('#errMsg').textContent = (job && job.error) || 'The engine hit an error while generating.';
+  showState('error');
+}
+
+function onJobCancelled() {
+  S.jobId = null;
+  updateGenBtn();
+  showState(S.viewing ? 'viewer' : 'empty');
+  toast('Job cancelled');
+}
+
+/* ============================== three.js viewer ============================== */
+let renderer = null, scene = null, camera = null, controls = null, gltfLoader = null;
+let envTex = null, gridHelper = null, shadowMesh = null, shadowTex = null;
+let modelRoot = null, lastSphere = null;
+let needsRender = true, viewerActive = false, viewerVisible = true;
+let loadToken = 0, resizeRaf = 0;
+
+function initViewer() {
+  if (renderer) return;
+  const wrap = $('#viewerWrap');
+
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+  wrap.insertBefore(renderer.domElement, wrap.firstChild);
+  renderer.domElement.setAttribute('aria-label', '3D model viewer');
+
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+  camera.position.set(3, 2, 4);
+
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+
+  /* three-point lighting (cheap, no shadow maps — blob shadow instead) */
+  scene.add(new THREE.HemisphereLight(0xcdd6ff, 0x14102a, 0.85));
+  const key = new THREE.DirectionalLight(0xffffff, 2.6); key.position.set(4, 7, 5); scene.add(key);
+  const fill = new THREE.DirectionalLight(0x7fa8ff, 0.7); fill.position.set(-6, 2.5, -2); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xf472b6, 1.0); rim.position.set(-2, 5, -7); scene.add(rim);
+
+  buildEnvironment();
+  buildGround();
+  gltfLoader = new GLTFLoader();
+
+  new ResizeObserver(scheduleResize).observe(wrap);
+  new IntersectionObserver(entries => {
+    viewerVisible = entries[0].isIntersecting;
+    if (viewerVisible) needsRender = true;
+  }, { threshold: 0.05 }).observe(wrap);
+
+  renderer.setAnimationLoop(tick);
+  scheduleResize();
+}
+
+/* subtle studio environment for PBR reflections (procedural, one-time cost) */
+function buildEnvironment() {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 64;
+  const g = c.getContext('2d');
+  const grad = g.createLinearGradient(0, 0, 0, 64);
+  grad.addColorStop(0, '#4a4a7a');
+  grad.addColorStop(0.55, '#20203a');
+  grad.addColorStop(1, '#0b0b14');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 128, 64);
+  const spot = (x, y, r, a) => {
+    const rg = g.createRadialGradient(x, y, 1, x, y, r);
+    rg.addColorStop(0, `rgba(255,255,255,${a})`);
+    rg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = rg;
+    g.fillRect(0, 0, 128, 64);
+  };
+  spot(90, 14, 26, 0.85);
+  spot(30, 20, 18, 0.35);
+  const tex = new THREE.CanvasTexture(c);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  envTex = pmrem.fromEquirectangular(tex).texture;
+  scene.environment = envTex;
+  tex.dispose();
+  pmrem.dispose();
+}
+
+function buildGround() {
+  gridHelper = new THREE.GridHelper(10, 20, 0x4a4a72, 0x24243e);
+  gridHelper.material.transparent = true;
+  gridHelper.material.opacity = 0.4;
+  gridHelper.visible = false;
+  scene.add(gridHelper);
+
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d');
+  const rg = g.createRadialGradient(128, 128, 8, 128, 128, 124);
+  rg.addColorStop(0, 'rgba(0,0,0,0.6)');
+  rg.addColorStop(0.6, 'rgba(0,0,0,0.25)');
+  rg.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = rg;
+  g.fillRect(0, 0, 256, 256);
+  shadowTex = new THREE.CanvasTexture(c);
+  shadowMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(1, 1),
+    new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.55 })
+  );
+  shadowMesh.rotation.x = -Math.PI / 2;
+  shadowMesh.visible = false;
+  scene.add(shadowMesh);
+}
+
+/* on-demand render loop: only draws when the camera moved (damping) or something
+   changed; fully idle when the tab is hidden or the viewer is off-screen */
+function tick() {
+  if (!viewerActive || document.hidden || !viewerVisible) return;
+  const moved = controls.update();
+  if (moved || needsRender) {
+    renderer.render(scene, camera);
+    needsRender = false;
+  }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) needsRender = true; });
+
+function scheduleResize() {
+  if (resizeRaf) return;
+  resizeRaf = requestAnimationFrame(() => { resizeRaf = 0; resizeViewer(); });
+}
+function resizeViewer() {
+  if (!renderer) return;
+  const wrap = $('#viewerWrap');
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  needsRender = true;
+}
+
+function frameCamera() {
+  if (!lastSphere) return;
+  const r = Math.max(lastSphere.radius, 0.05);
+  const fov = camera.fov * Math.PI / 180;
+  const dist = (r / Math.sin(fov / 2)) * 1.35;
+  const dir = new THREE.Vector3(1, 0.55, 1.5).normalize();
+  camera.position.copy(dir.multiplyScalar(dist));
+  camera.near = Math.max(dist / 100, 0.01);
+  camera.far = dist * 30;
+  camera.updateProjectionMatrix();
+  controls.target.set(0, 0, 0);
+  controls.minDistance = r * 0.25;
+  controls.maxDistance = dist * 8;
+  controls.update();
+  needsRender = true;
+}
+
+function placeModel(obj) {
+  const box = new THREE.Box3().setFromObject(obj);
+  if (box.isEmpty()) throw new Error('The GLB contains no visible geometry');
+  const center = box.getCenter(new THREE.Vector3());
+  obj.position.sub(center);                       // center at origin
+  const box2 = new THREE.Box3().setFromObject(obj);
+  const sphere = box2.getBoundingSphere(new THREE.Sphere());
+  lastSphere = sphere;
+  modelRoot = obj;
+  scene.add(obj);
+  const span = Math.max(sphere.radius * 2.4, 0.5);
+  gridHelper.visible = true;
+  gridHelper.position.y = box2.min.y;
+  gridHelper.scale.setScalar(span / 10);
+  shadowMesh.visible = true;
+  shadowMesh.position.y = box2.min.y + 0.002;
+  shadowMesh.scale.setScalar(Math.max(sphere.radius * 2.1, 0.4));
+  frameCamera();
+}
+
+/* full VRAM cleanup: geometries, materials and every texture slot */
+function disposeModel() {
+  if (!modelRoot || !scene) return;
+  scene.remove(modelRoot);
+  modelRoot.traverse(o => {
+    if (o.geometry) o.geometry.dispose();
+    const mats = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
+    for (const m of mats) {
+      for (const key of Object.keys(m)) {
+        const v = m[key];
+        if (v && v.isTexture) v.dispose();
+      }
+      m.dispose();
+    }
+  });
+  modelRoot = null;
+  lastSphere = null;
+  if (gridHelper) gridHelper.visible = false;
+  if (shadowMesh) shadowMesh.visible = false;
+  needsRender = true;
+}
+
+function loadIntoViewer(rec) {
+  initViewer();
+  showState('viewer');
+  viewerActive = true;
+  scheduleResize();
+  const vload = $('#vLoad');
+  vload.hidden = false;
+  const token = ++loadToken;
+  disposeModel();
+  return new Promise((resolve, reject) => {
+    gltfLoader.load(
+      '/gallery3d/' + rec.glb,
+      gltf => {
+        if (token !== loadToken) return resolve();   // superseded by a newer load
+        try {
+          placeModel(gltf.scene);
+          S.viewing = rec;
+          S.wire = false;
+          const wb = $('#wireBtn');
+          wb.setAttribute('aria-pressed', 'false');
+          wb.classList.remove('on');
+          updateToolbar(rec);
+          updateStats(rec);
+          vload.hidden = true;
+          needsRender = true;
+          resolve();
+        } catch (e) { reject(e); }
+      },
+      undefined,
+      () => {
+        if (token !== loadToken) return resolve();
+        vload.hidden = true;
+        reject(new Error('Could not load ' + rec.glb + ' — is the file still on disk?'));
+      }
+    );
+  });
+}
+
+function updateToolbar(rec) {
+  const a = $('#dlGlb');
+  a.href = '/gallery3d/' + rec.glb;
+  a.setAttribute('download', rec.glb);
+}
+
+function statChip(t) {
+  const s = document.createElement('span');
+  s.className = 'chip';
+  s.textContent = t;
+  return s;
+}
+function updateStats(rec) {
+  const el = $('#stats');
+  el.textContent = '';
+  el.append(
+    statChip('▲ ' + fmt(rec.faces) + ' faces'),
+    statChip('⬡ ' + fmt(rec.verts) + ' verts'),
+    statChip('⬇ ' + fmtMB(rec.size_mb)),
+    statChip('✦ ' + fidelityLabel(rec.fidelity))
+  );
+  el.hidden = false;
+}
+
+$('#resetView').addEventListener('click', frameCamera);
+$('#wireBtn').addEventListener('click', () => {
+  if (!modelRoot) return;
+  S.wire = !S.wire;
+  modelRoot.traverse(o => {
+    if (!o.isMesh) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of mats) if (m) m.wireframe = S.wire;
+  });
+  const btn = $('#wireBtn');
+  btn.setAttribute('aria-pressed', String(S.wire));
+  btn.classList.toggle('on', S.wire);
+  needsRender = true;
+});
+
+/* client-rendered preview snapshot, downscaled to 512px wide before upload */
+function captureThumb(rec) {
+  try {
+    if (!renderer || !modelRoot) return;
+    renderer.render(scene, camera);               // fresh frame, same task as capture
+    const src = renderer.domElement;
+    const scale = Math.min(1, 512 / src.width);
+    const w = Math.max(2, Math.round(src.width * scale));
+    const h = Math.max(2, Math.round(src.height * scale));
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    c.getContext('2d').drawImage(src, 0, 0, w, h);
+    api('/api/3d/thumb', 'POST', { id: rec.id, dataurl: c.toDataURL('image/png') })
+      .catch(() => {});                           // best-effort
+  } catch { /* best-effort */ }
+}
+
+/* ============================== stage states ============================== */
+function showState(name) {
+  $('#stEmpty').hidden = name !== 'empty';
+  $('#stBusy').hidden = name !== 'busy';
+  $('#stError').hidden = name !== 'error';
+  $('#stViewer').hidden = name !== 'viewer';
+  viewerActive = name === 'viewer';
+  if (name === 'viewer') { initViewer(); scheduleResize(); }
+}
+
+/* ============================== cleanup ============================== */
+window.addEventListener('pagehide', () => {
+  try {
+    disposeModel();
+    if (gridHelper) { gridHelper.geometry.dispose(); gridHelper.material.dispose(); }
+    if (shadowMesh) { shadowMesh.geometry.dispose(); shadowMesh.material.dispose(); }
+    if (shadowTex) shadowTex.dispose();
+    if (envTex) envTex.dispose();
+    if (controls) controls.dispose();
+    if (renderer) { renderer.setAnimationLoop(null); renderer.dispose(); }
+  } catch { /* page is going away */ }
+});
+
+/* ============================== boot ============================== */
+showState('empty');
+updateGenBtn();
+statusLoop();                                     // passive — never wakes the engine
+loadGallery().catch(() =>
+  toast('Could not load the asset gallery — is the server running?', true));
+</script>
+</body>
+</html>

@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flux Studio ✨</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<style>
+  :root{
+    --bg:#0b0b14; --bg2:#12121f; --panel:#161627cc; --line:#2a2a45;
+    --txt:#e8e8f4; --dim:#9a9ab8; --acc:#a78bfa; --acc2:#22d3ee; --pink:#f472b6;
+    --ok:#34d399; --warn:#fbbf24; --err:#f87171; --rad:16px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  [hidden]{display:none !important}
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(1200px 600px at 85% -10%, #2a1a4d55, transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, #0e3a4a55, transparent 60%),
+      var(--bg);
+    color:var(--txt); font:15px/1.5 "Segoe UI", system-ui, sans-serif;
+    min-height:100vh;
+  }
+  button, input, textarea, select{font:inherit; color:inherit}
+  button{cursor:pointer; border:none; border-radius:10px}
+  button:disabled{opacity:.45; cursor:not-allowed}
+
+  /* ---------- header ---------- */
+  header{
+    display:flex; align-items:center; gap:14px;
+    padding:14px 22px; border-bottom:1px solid var(--line);
+    background:#0b0b1499; backdrop-filter:blur(8px);
+    position:sticky; top:0; z-index:20;
+  }
+  header h1{font-size:19px; font-weight:700; letter-spacing:.3px}
+  header h1 .spark{display:inline-block; animation:twinkle 2.4s ease-in-out infinite}
+  @keyframes twinkle{0%,100%{opacity:1; transform:scale(1)}50%{opacity:.5; transform:scale(.8)}}
+  .pill{
+    margin-left:auto; display:flex; align-items:center; gap:8px;
+    padding:6px 14px; border-radius:999px; border:1px solid var(--line);
+    background:var(--panel); font-size:13px; color:var(--dim);
+  }
+  .pill .dot{width:9px; height:9px; border-radius:50%; background:var(--dim)}
+  .pill.ok .dot{background:var(--ok); box-shadow:0 0 8px var(--ok)}
+  .pill.ok{color:var(--ok)}
+  .pill.warn .dot{background:var(--warn); animation:pulse 1.2s infinite}
+  .pill.warn{color:var(--warn)}
+  .pill.err .dot{background:var(--err)}
+  .pill.err{color:var(--err)}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  .gpu-chip{font-size:12px; color:var(--dim); border:1px solid var(--line);
+    padding:5px 10px; border-radius:999px; background:var(--panel)}
+  .gpu-wrap{display:flex; flex-direction:column; gap:3px; align-items:flex-start}
+  .gpu-sub{font-size:10px; color:var(--dim); opacity:.85; letter-spacing:.02em;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:46vw}
+  .wake{
+    padding:6px 13px; font-size:12.5px; font-weight:600;
+    background:#1d1d33; border:1px solid var(--line); color:var(--warn);
+    transition:.2s;
+  }
+  .wake:hover:not(:disabled){border-color:var(--warn); box-shadow:0 0 10px #fbbf2433}
+  .nav3d{
+    padding:6px 13px; font-size:12.5px; font-weight:600; text-decoration:none;
+    background:#1d1d33; border:1px solid var(--line); color:var(--acc);
+    border-radius:10px; transition:.2s; display:inline-block;
+  }
+  .nav3d:hover{border-color:var(--acc); box-shadow:0 0 10px #a78bfa33}
+  .srv-light{
+    width:11px; height:11px; border-radius:50%; flex:none;
+    background:var(--ok); box-shadow:0 0 10px var(--ok);
+    animation:pulse 2.2s ease-in-out infinite;
+  }
+  .srv-light.bad{background:var(--err); box-shadow:0 0 10px var(--err); animation:none}
+
+  /* ---------- layout ---------- */
+  main{display:grid; grid-template-columns:390px 1fr; gap:20px;
+    padding:20px 22px; max-width:1500px; margin:0 auto}
+  @media (max-width:980px){ main{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line);
+    border-radius:var(--rad); padding:18px}
+  .card + .card{margin-top:16px}
+  label{display:block; font-size:12.5px; color:var(--dim);
+    text-transform:uppercase; letter-spacing:.8px; margin-bottom:6px}
+
+  /* ---------- controls ---------- */
+  textarea#prompt{
+    width:100%; min-height:110px; resize:vertical;
+    background:#0d0d1a; border:1px solid var(--line); border-radius:12px;
+    padding:12px; outline:none; transition:border .2s;
+  }
+  textarea#prompt:focus{border-color:var(--acc)}
+  .drop{
+    margin-top:14px; border:2px dashed var(--line); border-radius:12px;
+    padding:16px; text-align:center; color:var(--dim); font-size:13.5px;
+    transition:.2s; cursor:pointer; position:relative;
+  }
+  .drop:hover, .drop.over{border-color:var(--acc); color:var(--txt); background:#a78bfa11}
+  .strip{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:10px}
+  .thumb{position:relative; width:64px; height:64px; flex:none}
+  .thumb img{
+    width:64px; height:64px; object-fit:cover; border-radius:8px; display:block;
+    border:1px solid var(--line);
+  }
+  .thumb-rm{
+    position:absolute; top:-6px; right:-6px; width:20px; height:20px; border-radius:50%;
+    background:#000c; color:var(--txt); border:1px solid var(--line);
+    font-size:11px; line-height:1; display:flex; align-items:center; justify-content:center;
+    padding:0;
+  }
+  .thumb-rm:hover{color:var(--err); border-color:var(--err)}
+  .thumb-add{
+    width:64px; height:64px; flex:none; border:2px dashed var(--line); border-radius:8px;
+    background:#0d0d1a; color:var(--dim); font-size:15px; line-height:1.2;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    transition:.2s;
+  }
+  .thumb-add span{font-size:9.5px}
+  .thumb-add:hover{border-color:var(--acc); color:var(--txt)}
+  .badge{
+    display:inline-block; margin-top:10px; padding:3px 10px; font-size:12px;
+    border-radius:999px; background:#22d3ee22; color:var(--acc2);
+    border:1px solid #22d3ee55;
+  }
+  .hint{margin-top:6px; font-size:12px; color:var(--dim); line-height:1.5}
+  .field select:disabled{opacity:.45}
+  details{margin-top:14px}
+  summary{cursor:pointer; color:var(--dim); font-size:13px; user-select:none}
+  summary:hover{color:var(--txt)}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px}
+  .field input[type=number], .field select{
+    width:100%; background:#0d0d1a; border:1px solid var(--line);
+    border-radius:10px; padding:8px 10px; outline:none;
+  }
+  .field input[type=number]:focus, .field select:focus{border-color:var(--acc)}
+  .slider-row{display:flex; align-items:center; gap:10px; margin-top:12px}
+  input[type=range]{flex:1; accent-color:var(--acc)}
+  .slider-val{min-width:34px; text-align:right; font-size:13.5px; color:var(--txt)}
+  .seed-row{display:flex; gap:8px; margin-top:4px}
+  .seed-row input{flex:1}
+  .seed-row button{background:#0d0d1a; border:1px solid var(--line); padding:8px 12px}
+  .check{display:flex; align-items:center; gap:8px; margin-top:12px;
+    font-size:13.5px; color:var(--dim); cursor:pointer}
+  .check input{accent-color:var(--acc); width:16px; height:16px}
+  #go{
+    width:100%; margin-top:18px; padding:14px; font-size:16.5px; font-weight:700;
+    color:#fff; border-radius:14px;
+    background:linear-gradient(90deg, #7c3aed, #db2777);
+    box-shadow:0 6px 22px #7c3aed55; transition:.2s;
+  }
+  #go:hover:not(:disabled){transform:translateY(-1px); box-shadow:0 9px 26px #7c3aed77}
+
+  /* ---------- loading bar (cute!) ---------- */
+  #loading{display:none; margin-bottom:16px}
+  #loading.on{display:block}
+  .load-top{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px}
+  #load-phase{font-size:14px; color:var(--txt)}
+  #load-pct{font-size:14px; color:var(--acc); font-weight:700; font-variant-numeric:tabular-nums}
+  .track{
+    position:relative; height:22px; border-radius:999px; overflow:hidden;
+    background:#0d0d1a; border:1px solid var(--line);
+  }
+  .track .fill{
+    position:absolute; inset:0 auto 0 0; width:0%;
+    border-radius:999px;
+    background:linear-gradient(90deg, var(--acc), var(--pink), var(--acc2), var(--acc));
+    background-size:300% 100%;
+    animation:shimmer 2.2s linear infinite;
+    transition:width .35s ease;
+  }
+  @keyframes shimmer{0%{background-position:0% 0}100%{background-position:300% 0}}
+  .track .cat{
+    position:absolute; top:50%; left:0%; transform:translate(-50%,-54%);
+    font-size:19px; transition:left .35s ease; filter:drop-shadow(0 2px 4px #0008);
+    animation:bounce .7s ease-in-out infinite;
+  }
+  @keyframes bounce{0%,100%{margin-top:0}50%{margin-top:-5px}}
+  .track.indet .fill{width:35%!important; animation:shimmer 1.4s linear infinite, slide 1.6s ease-in-out infinite}
+  @keyframes slide{0%{margin-left:-35%}100%{margin-left:100%}}
+  #cancel{
+    margin-top:10px; background:#0d0d1a; border:1px solid var(--line);
+    color:var(--dim); padding:7px 16px; font-size:13px;
+  }
+  #cancel:hover{color:var(--err); border-color:var(--err)}
+
+  /* ---------- result + gallery ---------- */
+  #result{display:none}
+  #result.on{display:block}
+  #result img{width:100%; border-radius:12px; border:1px solid var(--line); display:block}
+  .result-bar{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap}
+  .result-bar a, .result-bar button{
+    padding:8px 14px; font-size:13.5px; text-decoration:none;
+    background:#0d0d1a; border:1px solid var(--line); color:var(--txt);
+  }
+  .result-bar a:hover, .result-bar button:hover{border-color:var(--acc)}
+  .gallery{display:grid; grid-template-columns:repeat(auto-fill, minmax(140px,1fr)); gap:10px}
+  .gallery figure{position:relative; border-radius:10px; overflow:hidden;
+    border:1px solid var(--line); cursor:pointer; aspect-ratio:1; background:#0d0d1a}
+  .gallery img{width:100%; height:100%; object-fit:cover; display:block; transition:transform .25s}
+  .gallery figure:hover img{transform:scale(1.06)}
+  .gallery figcaption{
+    position:absolute; inset:auto 0 0 0; padding:20px 8px 6px; font-size:11px;
+    background:linear-gradient(transparent, #000c); color:#ddd;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .empty{color:var(--dim); font-size:13.5px; padding:18px 4px}
+
+  /* ---------- lightbox + toast ---------- */
+  #lightbox{
+    display:none; position:fixed; inset:0; z-index:50;
+    background:#000c; backdrop-filter:blur(6px);
+    align-items:center; justify-content:center; padding:30px;
+  }
+  #lightbox.on{display:flex}
+  #lightbox .box{max-width:900px; width:100%; max-height:92vh; overflow:auto;
+    background:var(--bg2); border:1px solid var(--line); border-radius:var(--rad); padding:16px}
+  #lightbox img{width:100%; border-radius:10px}
+  #lightbox .meta{font-size:13px; color:var(--dim); margin:10px 0; word-break:break-word}
+  #toast{
+    position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px);
+    background:#1d1d33; border:1px solid var(--line); color:var(--txt);
+    padding:11px 20px; border-radius:12px; font-size:14px; opacity:0;
+    transition:.3s; z-index:60; pointer-events:none; max-width:80vw;
+  }
+  #toast.on{opacity:1; transform:translateX(-50%) translateY(0)}
+  #toast.bad{border-color:var(--err); color:var(--err)}
+
+  /* ---------- tooltip system (data-tip) ---------- */
+  [data-tip]{position:relative}
+  [data-tip]::after{
+    content:attr(data-tip);
+    position:absolute; bottom:calc(100% + 10px); left:50%;
+    transform:translateX(-50%) translateY(4px);
+    width:max-content; max-width:260px;
+    background:#1d1d33; border:1px solid var(--line); border-radius:10px;
+    padding:8px 11px; font-size:12px; font-weight:400; line-height:1.45;
+    color:var(--txt); text-transform:none; letter-spacing:normal; text-align:left;
+    white-space:normal; opacity:0; visibility:hidden;
+    transition:opacity .18s ease, transform .18s ease, visibility .18s;
+    pointer-events:none; z-index:80;
+  }
+  [data-tip]::before{
+    content:""; position:absolute; bottom:calc(100% + 6px); left:50%;
+    width:9px; height:9px; margin-left:-4.5px; transform:rotate(45deg);
+    background:#1d1d33; border-right:1px solid var(--line); border-bottom:1px solid var(--line);
+    opacity:0; visibility:hidden; transition:opacity .18s ease, visibility .18s;
+    pointer-events:none; z-index:80;
+  }
+  [data-tip]:hover::after, [data-tip]:focus-visible::after, [data-tip]:focus-within::after,
+  [data-tip]:hover::before, [data-tip]:focus-visible::before, [data-tip]:focus-within::before{
+    opacity:1; visibility:visible;
+  }
+  [data-tip]:hover::after, [data-tip]:focus-visible::after, [data-tip]:focus-within::after{
+    transform:translateX(-50%) translateY(0);
+  }
+  /* header tips open downward so they never leave the viewport */
+  header [data-tip]::after{bottom:auto; top:calc(100% + 10px); transform:translateX(-50%) translateY(-4px)}
+  header [data-tip]:hover::after, header [data-tip]:focus-visible::after,
+  header [data-tip]:focus-within::after{transform:translateX(-50%) translateY(0)}
+  header [data-tip]::before{
+    bottom:auto; top:calc(100% + 6px);
+    border:none; border-left:1px solid var(--line); border-top:1px solid var(--line);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Flux Studio <span class="spark">✨</span></h1>
+  <div class="gpu-wrap">
+    <span class="gpu-chip" id="gpu-chip" hidden data-tip="How much GPU memory is currently free for generation"></span>
+    <span class="gpu-sub" id="gpu-sub" hidden></span>
+  </div>
+  <a class="nav3d" href="/3d" data-tip="Spin up a multi-angle 3D asset sheet — front, back, sides and more.">🧊 3D Assets</a>
+  <button class="wake" id="wake" hidden data-tip="Wake the engine right now — press if it's parked (first run warms up the model)">⏻ Wake engine</button>
+  <div class="pill" id="engine-pill" role="status" data-tip="Live status of the generation engine: ready, starting or parked"><span class="dot"></span><span id="engine-text">checking engine…</span></div>
+  <span class="srv-light" id="srv-light" title="Studio server: online" role="status" aria-label="Studio server status"></span>
+</header>
+
+<main>
+  <!-- ================= controls ================= -->
+  <section>
+    <div class="card">
+      <label for="prompt">Prompt</label>
+      <div data-tip="Describe what you want to see. Be concrete: subject, setting, lighting, mood.">
+        <textarea id="prompt" placeholder="A cozy fox reading under a mushroom, golden hour, storybook illustration"></textarea>
+      </div>
+
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Add reference pictures"
+        data-tip="Optional reference pictures (up to 4). The model uses them to guide style, subject or composition. Output size follows the pictures.">
+        <div id="drop-hint">📷 Drop pictures here, click to browse,<br>or paste from clipboard — up to 4, optional</div>
+        <div class="strip" id="drop-strip" hidden></div>
+      </div>
+      <span class="badge" id="mode-badge" hidden>image mode — pictures guide the generation</span>
+
+      <div class="field" style="margin-top:14px"
+        data-tip="Output size in pixels. Bigger = more detail but slower and more VRAM. In image mode the picture's shape wins.">
+        <label for="res">Resolution</label>
+        <select id="res">
+          <optgroup label="Landscape">
+            <option value="768x512">768×512 · 3:2</option>
+            <option value="1024x768">1024×768 · 4:3</option>
+            <option value="1216x832">1216×832 · 3:2</option>
+            <option value="1152x896">1152×896 · 9:7</option>
+            <option value="1280x1024">1280×1024 · 5:4</option>
+            <option value="1344x768">1344×768 · 16:9</option>
+            <option value="1536x1024">1536×1024 · 3:2</option>
+            <option value="1536x640">1536×640 · 21:9</option>
+            <option value="1664x704">1664×704 · 21:9 wide</option>
+            <option value="1920x1080">1920×1080 · 16:9 Full HD</option>
+            <option value="2048x1152">2048×1152 · 16:9 big</option>
+          </optgroup>
+          <optgroup label="Square · 1:1">
+            <option value="512x512">512×512 — quick draft</option>
+            <option value="640x640">640×640</option>
+            <option value="768x768">768×768</option>
+            <option value="896x896">896×896</option>
+            <option value="1024x1024" selected>1024×1024</option>
+            <option value="1152x1152">1152×1152</option>
+            <option value="1280x1280">1280×1280</option>
+            <option value="1408x1408">1408×1408</option>
+            <option value="1536x1536">1536×1536 — big</option>
+            <option value="2048x2048">2048×2048 — native max</option>
+          </optgroup>
+          <optgroup label="Portrait">
+            <option value="512x768">512×768 · 2:3</option>
+            <option value="768x1024">768×1024 · 3:4</option>
+            <option value="832x1216">832×1216 · 2:3</option>
+            <option value="896x1152">896×1152 · 7:9</option>
+            <option value="1024x1280">1024×1280 · 4:5</option>
+            <option value="1024x1536">1024×1536 · 2:3</option>
+            <option value="768x1344">768×1344 · 9:16</option>
+            <option value="896x1344">896×1344 · 2:3</option>
+            <option value="1152x1536">1152×1536 · 3:4</option>
+            <option value="1216x1664">1216×1664 · ≈3:4 big</option>
+          </optgroup>
+        </select>
+        <div class="hint">Native sizes go up to 2048 (this GPU's VRAM). Tick “4K output” under Advanced to upscale the result to ~3840px. In image mode the size follows your reference picture.</div>
+      </div>
+
+      <details open>
+        <summary>Advanced ⚙️</summary>
+        <div class="slider-row" data-tip="How many refinement passes. 20 is the sweet spot; fewer = faster but rougher, more = slower with diminishing returns.">
+          <label for="steps" style="margin:0">Steps</label>
+          <input type="range" id="steps" min="4" max="40" value="20">
+          <span class="slider-val" id="steps-val">20</span>
+        </div>
+        <div class="slider-row" data-tip="How strictly the model follows your prompt. Low = creative/free, high = literal (too high gets oversaturated).">
+          <label for="cfg" style="margin:0">Guidance</label>
+          <input type="range" id="cfg" min="1" max="10" step="0.5" value="5">
+          <span class="slider-val" id="cfg-val">5</span>
+        </div>
+        <div class="slider-row" data-tip="0 = painterly &amp; stylized, 100 = photorealistic. Injects matching keywords and negatives automatically.">
+          <label for="realism" style="margin:0">Realism</label>
+          <input type="range" id="realism" min="0" max="100" value="50">
+          <span class="slider-val" id="realism-val">50</span>
+        </div>
+        <div class="field" style="margin-top:12px"
+          data-tip="A look preset appended to your prompt (photoreal, cinematic, anime...). 'Natural' keeps your prompt as written.">
+          <label for="style">Look &amp; style</label>
+          <select id="style">
+            <option value="none">Natural (as written)</option>
+            <option value="photoreal">Photoreal 📷</option>
+            <option value="cinematic">Cinematic 🎬</option>
+            <option value="anime">Anime 🌸</option>
+            <option value="watercolor">Watercolor 🎨</option>
+            <option value="oil">Oil painting 🖌️</option>
+            <option value="render3d">3D render 🧊</option>
+            <option value="pixel">Pixel art 👾</option>
+            <option value="sketch">Pencil sketch ✏️</option>
+            <option value="neon">Neon cyberpunk 🌃</option>
+          </select>
+        </div>
+        <div class="field" style="margin-top:12px"
+          data-tip="Things the model should AVOID putting in the image (blurry, extra fingers...).">
+          <label for="negative">Negative prompt (things to avoid)</label>
+          <textarea id="negative" rows="2" style="width:100%;background:#0d0d1a;border:1px solid var(--line);border-radius:10px;padding:8px 10px;outline:none;resize:vertical"
+            placeholder="blurry, low quality, extra fingers…"></textarea>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="seed" data-tip="The randomness number. -1 = new random every time. Same seed + same prompt = same image again.">Seed</label>
+            <div class="seed-row">
+              <input type="number" id="seed" value="-1" min="-1">
+              <button id="seed-roll" data-tip="Set the seed back to random.">🎲</button>
+            </div>
+          </div>
+          <div class="field" data-tip="How many images to produce in one go (same prompt/seed family).">
+            <label for="batch">Batch</label>
+            <select id="batch">
+              <option>1</option><option>2</option><option>3</option><option>4</option>
+            </select>
+          </div>
+        </div>
+        <label class="check" data-tip="Uses fp8 precision: ~half the GPU memory, slightly faster. Also switches on automatically when the GPU is tight."><input type="checkbox" id="lowvram"> Low VRAM (fp8) — faster, lighter on the GPU; also switches on by itself when the GPU is tight</label>
+        <label class="check" data-tip="After generating, upscale the result to ~3840px with lanczos. Bigger file, slower save."><input type="checkbox" id="upscale4k"> 4K output — upscales the result to ~3840px (bigger file, slower save)</label>
+      </details>
+
+      <button id="go" data-tip="Start generating — the engine wakes up automatically if it's parked.">Generate ✨</button>
+    </div>
+  </section>
+
+  <!-- ================= results ================= -->
+  <section>
+    <div class="card" id="loading" aria-live="polite">
+      <div class="load-top">
+        <span id="load-phase">warming up…</span>
+        <span id="load-pct"></span>
+      </div>
+      <div class="track indet" id="track">
+        <div class="fill" id="fill"></div>
+        <span class="cat" id="cat">🐱</span>
+      </div>
+      <button id="cancel" data-tip="Cancel the running job.">Cancel</button>
+    </div>
+
+    <div class="card" id="result">
+      <img id="result-img" alt="generated image" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
+      <div class="result-bar">
+        <a id="result-dl" download>⬇ Download</a>
+        <button id="result-ref">↩ Use as reference</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <label>Gallery</label>
+      <div class="gallery" id="gallery"></div>
+      <div class="empty" id="gallery-empty">Nothing here yet — your creations will appear here 🎨</div>
+    </div>
+  </section>
+</main>
+
+<div id="lightbox" role="dialog" aria-modal="true">
+  <div class="box">
+    <img id="lb-img" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
+    <div class="meta" id="lb-meta"></div>
+    <div class="result-bar">
+      <a id="lb-dl" download>⬇ Download</a>
+      <button id="lb-ref">↩ Use as reference</button>
+      <button id="lb-close">Close ✕</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="alert"></div>
+<input type="file" id="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+
+<script>
+"use strict";
+/* ============================== state ============================== */
+const $ = id => document.getElementById(id);
+const MAX_REFS = 4;
+let refImages = [];           // [{dataUrl, name}] — up to 4 reference pictures
+let jobId    = null;
+let pollTimer = null;
+let phraseTimer = null;
+let engineOk = false;
+
+const CUTE = [
+  "warming up the model…", "mixing pigments…", "teaching pixels to purr…",
+  "whispering to the diffusion fairy…", "untangling dream threads…",
+  "adding a sprinkle of stardust ✨", "almost there…", "polishing the finish ✨",
+];
+
+/* ============================== helpers ============================== */
+function toast(msg, bad=false){
+  const t = $("toast");
+  t.textContent = msg;
+  t.className = "on" + (bad ? " bad" : "");
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.className = "", 4200);
+}
+
+async function api(path, opts){
+  const r = await fetch(path, opts);
+  let body = null;
+  try { body = await r.json(); } catch {}
+  if (!r.ok) throw new Error((body && body.error) || ("HTTP " + r.status));
+  return body;
+}
+
+/* ============================== usage telemetry ============================== */
+let lastUsage = null, modelMb = null;
+const mbFmt = n => n == null ? "–" : (n >= 1024 ? (n/1024).toFixed(1) + "G" : Math.round(n) + "M");
+function setUsageSub(){
+  const parts = [];
+  const u = lastUsage;
+  if (u) parts.push("gen " + mbFmt(u.vram_peak_mb ?? u.vram_mb) + " VRAM · " +
+                    mbFmt(u.ram_mb) + " RAM · " + Math.round(u.cpu_pct ?? 0) + "% CPU");
+  if (modelMb) parts.push("model " + mbFmt(modelMb) + " on disk");
+  const el = $("gpu-sub");
+  el.textContent = parts.join("  ·  ");
+  el.hidden = !parts.length;
+}
+
+/* ============================== engine status ============================== */
+async function refreshStatus(){
+  if (document.hidden) return;   // don't burn cycles on a background tab
+  try {
+    const s = await api("/api/status");
+    $("srv-light").classList.remove("bad");
+    const pill = $("engine-pill");
+    engineOk = s.engine === "running";
+    pill.className = "pill " + (s.engine === "running" ? "ok" : s.engine === "starting" ? "warn" : "err");
+    $("engine-text").textContent =
+      s.engine === "running"  ? "Engine ready" :
+      s.engine === "starting" ? "Engine starting… (first run warms up the model)" :
+                                "Engine parked — Generate wakes it, or press ⏻";
+    const chip = $("gpu-chip");
+    if (s.gpu_free_mb != null){
+      chip.hidden = false;
+      chip.textContent = "GPU free " + (s.gpu_free_mb/1024).toFixed(1) + " GB";
+    }
+    if (s.model_mb != null) modelMb = s.model_mb;
+    if (s.usage && !jobId) lastUsage = s.usage;   // keep the last generation's stats
+    setUsageSub();
+    $("wake").hidden = (s.engine === "running");
+    $("wake").disabled = (s.engine === "starting");
+    if (!jobId) $("go").disabled = false;   // parked engine must NEVER block Generate
+  } catch {
+    engineOk = false;
+    $("srv-light").classList.add("bad");
+    $("engine-pill").className = "pill err";
+    $("engine-text").textContent = "studio offline";
+  }
+}
+
+/* ============================== wake engine ============================== */
+let watchTimer = null;
+$("wake").addEventListener("click", async () => {
+  $("wake").disabled = true;
+  try {
+    const r = await api("/api/engine/start", { method: "POST" });
+    toast(r.engine === "running" ? "Engine already awake ✅"
+                                 : "Waking the engine… ☕ first run warms up the model");
+    clearInterval(watchTimer);
+    watchTimer = setInterval(() => {
+      refreshStatus();
+      if (engineOk){
+        clearInterval(watchTimer); watchTimer = null;
+        toast("Engine ready ✨");
+      }
+    }, 2000);
+  } catch (e){
+    toast("Could not wake engine: " + e.message, true);
+    refreshStatus();
+  }
+});
+
+/* ============================== reference images ============================== */
+function renderRefs(){
+  const strip = $("drop-strip");
+  strip.innerHTML = "";
+  refImages.forEach((r, i) => {
+    const t = document.createElement("div");
+    t.className = "thumb";
+    const im = document.createElement("img");
+    im.src = r.dataUrl; im.alt = r.name; im.title = r.name;
+    const rm = document.createElement("button");
+    rm.className = "thumb-rm"; rm.type = "button"; rm.textContent = "✕";
+    rm.title = "Remove " + r.name; rm.setAttribute("aria-label", "Remove " + r.name);
+    rm.addEventListener("click", e => { e.stopPropagation(); removeRef(i); });
+    t.append(im, rm);
+    strip.appendChild(t);
+  });
+  if (refImages.length < MAX_REFS){
+    const add = document.createElement("button");
+    add.className = "thumb-add"; add.type = "button";
+    add.title = "Add another reference picture";
+    add.innerHTML = "＋<span>Add more</span>";
+    add.addEventListener("click", e => { e.stopPropagation(); $("file").click(); });
+    strip.appendChild(add);
+  }
+  strip.hidden = !refImages.length;
+  $("drop-hint").hidden = !!refImages.length;
+  const badge = $("mode-badge");
+  badge.hidden = !refImages.length;
+  if (refImages.length){
+    badge.textContent = "image mode — " + refImages.length + " picture" +
+                        (refImages.length > 1 ? "s" : "") + " guide the generation";
+  }
+  syncPresetState();
+}
+function addRef(dataUrl, name){
+  if (refImages.length >= MAX_REFS){
+    toast("Reference list is full (4 max) — remove one first ✋", true); return false;
+  }
+  refImages.push({ dataUrl, name: name || "pasted image" });
+  renderRefs();
+  return true;
+}
+function removeRef(i){ refImages.splice(i, 1); renderRefs(); }
+function clearRef(){ refImages = []; renderRefs(); }
+function readFile(file){
+  if (!file || !/^image\/(png|jpeg|webp)$/.test(file.type)){
+    toast("Please use a PNG, JPG or WEBP image", true); return false;
+  }
+  if (file.size > 15 * 1024 * 1024){
+    toast("That image is over 15 MB — please pick a smaller one", true); return false;
+  }
+  const fr = new FileReader();
+  fr.onload = () => addRef(fr.result, file.name);
+  fr.onerror = () => toast("Could not read that file", true);
+  fr.readAsDataURL(file);
+  return true;
+}
+function readFiles(files){   // browse/drop: add every valid file, respecting the cap
+  let pending = refImages.length;
+  for (const f of files || []){
+    if (pending >= MAX_REFS){ toast("Reference list is full (4 max) — remove one first ✋", true); break; }
+    if (readFile(f)) pending++;
+  }
+}
+function syncPresetState(){
+  $("res").disabled = refImages.length > 0;
+}
+
+$("drop").addEventListener("click", e => { if (!e.target.closest("button")) $("file").click(); });
+$("drop").addEventListener("keydown", e => {
+  if (e.target !== $("drop")) return;   // let inner buttons handle their own keys
+  if (e.key === "Enter" || e.key === " ") $("file").click();
+});
+$("file").addEventListener("change", e => { readFiles(e.target.files); e.target.value = ""; });
+["dragover","dragenter"].forEach(ev => $("drop").addEventListener(ev, e => { e.preventDefault(); $("drop").classList.add("over"); }));
+["dragleave","drop"].forEach(ev => $("drop").addEventListener(ev, e => { e.preventDefault(); $("drop").classList.remove("over"); }));
+$("drop").addEventListener("drop", e => readFiles(e.dataTransfer.files));
+window.addEventListener("paste", e => {
+  for (const item of (e.clipboardData || {}).items || []){
+    if (item.type.startsWith("image/")){ readFile(item.getAsFile()); break; }   // paste adds the first image
+  }
+});
+
+/* ============================== presets + sliders ============================== */
+$("steps").addEventListener("input", () => $("steps-val").textContent = $("steps").value);
+$("cfg").addEventListener("input", () => $("cfg-val").textContent = $("cfg").value);
+$("realism").addEventListener("input", () => $("realism-val").textContent = $("realism").value);
+$("seed-roll").addEventListener("click", () => {
+  $("seed").value = -1;
+  toast("Seed set to random 🎲");
+});
+
+/* ============================== generate ============================== */
+function selectedPreset(){
+  const parts = ($("res").value || "1024x1024").split("x");
+  return { w: +parts[0], h: +parts[1] };
+}
+
+$("go").addEventListener("click", async () => {
+  if (jobId) return;
+  const prompt = $("prompt").value.trim();
+  if (!prompt){ toast("Write a prompt first ✍️", true); $("prompt").focus(); return; }
+  const { w, h } = selectedPreset();
+  const payload = {
+    prompt,
+    negative: $("negative").value.trim(),
+    image: refImages.length ? refImages.map(r => r.dataUrl) : null,   // array of 1..4 data URLs, or null
+    width: w, height: h,
+    steps: +$("steps").value,
+    cfg: +$("cfg").value,
+    realism: +$("realism").value,
+    style: $("style").value,
+    upscale4k: $("upscale4k").checked,
+    seed: parseInt($("seed").value, 10),
+    batch: +$("batch").value,
+    low_vram: $("lowvram").checked,
+  };
+  if (isNaN(payload.seed) || payload.seed < -1) payload.seed = -1;
+  try {
+    const res = await api("/api/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    jobId = res.job_id;
+    $("go").disabled = true;
+    $("go").textContent = "In queue… 🐾";
+    startLoading();
+    schedulePoll();
+  } catch (err){
+    toast("Could not start generation: " + err.message, true);
+  }
+});
+
+$("cancel").addEventListener("click", async () => {
+  if (!jobId) return;
+  try { await api("/api/job/" + jobId + "/cancel", { method: "POST" }); } catch {}
+});
+
+/* ============================== loading bar ============================== */
+function startLoading(){
+  $("loading").classList.add("on");
+  $("result").classList.remove("on");
+  $("track").classList.add("indet");
+  $("fill").style.width = "0%";
+  $("cat").style.left = "0%";
+  $("load-pct").textContent = "";
+  let i = Math.floor(Math.random() * CUTE.length);
+  $("load-phase").textContent = CUTE[i];
+  phraseTimer = setInterval(() => {
+    i = (i + 1) % CUTE.length;
+    $("load-phase").textContent = CUTE[i];
+  }, 2500);
+}
+function stopLoading(){
+  $("loading").classList.remove("on");
+  clearInterval(phraseTimer);
+}
+function setProgress(p, phase){
+  if (p == null){
+    $("track").classList.add("indet");
+    $("load-pct").textContent = "";
+    $("fill").style.width = "0%";
+    $("cat").style.left = "0%";
+  } else {
+    $("track").classList.remove("indet");
+    const pct = Math.round(p * 100);
+    $("load-pct").textContent = pct + "%";
+    $("fill").style.width = pct + "%";
+    $("cat").style.left = pct + "%";
+  }
+  if (phase) $("load-phase").textContent = phase;
+}
+
+/* ============================== job polling ============================== */
+function schedulePoll(){
+  clearTimeout(pollTimer);
+  if (document.hidden || !jobId) return;  // visibilitychange resumes the chain
+  pollTimer = setTimeout(pollJob, 400);
+}
+async function pollJob(){
+  if (!jobId) return;
+  let job = null;
+  try { job = await api("/api/job/" + jobId); } catch {}
+  schedulePoll();   // chain to the next tick (stopPolling cancels it on done)
+  if (!job) return; // transient; retry next tick
+  setProgress(job.progress, job.phase);
+  if (job.usage){ lastUsage = job.usage; setUsageSub(); }   // live usage while running
+  if (job.state === "done"){
+    stopPolling();
+    stopLoading();
+    $("go").disabled = false;
+    $("go").textContent = "Generate ✨";
+    if (job.images && job.images.length) showResult(job.images[0]);
+    toast(job.images.length > 1 ? job.images.length + " images ready! 🎉" : "Done! ✨");
+    refreshGallery(); refreshStatus();
+  } else if (job.state === "error"){
+    stopPolling(); stopLoading();
+    $("go").disabled = false; $("go").textContent = "Generate ✨";
+    toast("Generation failed: " + (job.error || "unknown error"), true);
+  } else if (job.state === "cancelled"){
+    stopPolling(); stopLoading();
+    $("go").disabled = false; $("go").textContent = "Generate ✨";
+    toast("Cancelled");
+  }
+}
+function stopPolling(){ clearTimeout(pollTimer); jobId = null; }
+
+/* ============================== result + gallery ============================== */
+function showResult(img){
+  $("result").classList.add("on");
+  $("result-img").src = img.url;
+  $("result-dl").href = img.url;
+  $("result-dl").download = img.file;
+  $("result-ref").onclick = () => useAsReference(img.url, img.file);
+}
+async function useAsReference(url, name){
+  try {
+    const r = await fetch(url);
+    const blob = await r.blob();
+    const fr = new FileReader();
+    fr.onload = () => {
+      if (addRef(fr.result, name)) toast("Added — " + refImages.length + "/4 📷");
+      $("lightbox").classList.remove("on");
+    };
+    fr.readAsDataURL(blob);
+  } catch { toast("Could not load that image", true); }
+}
+
+let galleryCache = [];
+let galleryKey = "";
+$("gallery").addEventListener("click", e => {   // one delegated listener, not N
+  const fig = e.target.closest("figure");
+  if (!fig) return;
+  const item = galleryCache[+fig.dataset.idx];
+  if (item) openLightbox(item);
+});
+async function refreshGallery(){
+  let items;
+  try { items = await api("/api/gallery"); } catch { return; }
+  const key = items.map(i => i.file).join("|");
+  if (key === galleryKey) return;   // nothing changed; skip the DOM rebuild
+  galleryCache = items; galleryKey = key;
+  const g = $("gallery");
+  g.innerHTML = "";
+  $("gallery-empty").style.display = galleryCache.length ? "none" : "block";
+  galleryCache.forEach((item, i) => {
+    const fig = document.createElement("figure");
+    fig.dataset.idx = i;
+    const im = document.createElement("img");
+    im.src = item.thumb || item.url; im.loading = "lazy"; im.alt = item.prompt;
+    const cap = document.createElement("figcaption");
+    cap.textContent = item.prompt;
+    cap.title = item.prompt;
+    fig.append(im, cap);
+    g.appendChild(fig);
+  });
+}
+let lbPrevFocus = null;
+function closeLightbox(){
+  $("lightbox").classList.remove("on");
+  if (lbPrevFocus && lbPrevFocus.focus) lbPrevFocus.focus();
+  lbPrevFocus = null;
+}
+function openLightbox(item){
+  lbPrevFocus = document.activeElement;
+  $("lb-img").alt = item.prompt || "generated image";
+  $("lb-img").src = item.url;
+  const seg = [item.mode === "edit" ? "image mode" : "text mode",
+               item.width + "×" + item.height, "seed " + item.seed,
+               item.steps + " steps", "cfg " + item.cfg];
+  if (item.usage) seg.push("VRAM peak " + mbFmt(item.usage.vram_peak_mb ?? item.usage.vram_mb),
+                           "RAM " + mbFmt(item.usage.ram_mb));
+  seg.push(item.created);
+  $("lb-meta").textContent =
+    item.prompt + (item.negative ? "\nNegative: " + item.negative : "") +
+    "\n" + seg.join(" · ");
+  $("lb-dl").href = item.url; $("lb-dl").download = item.file;
+  $("lb-ref").onclick = () => useAsReference(item.url, item.file);
+  $("lightbox").classList.add("on");
+  $("lb-close").focus();
+}
+$("lb-close").addEventListener("click", closeLightbox);
+$("lightbox").addEventListener("click", e => { if (e.target.id === "lightbox") closeLightbox(); });
+window.addEventListener("keydown", e => { if (e.key === "Escape") closeLightbox(); });
+
+/* ============================== boot ============================== */
+refreshStatus();
+refreshGallery();
+setInterval(refreshStatus, 10000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden){ refreshStatus(); if (jobId) schedulePoll(); }
+});
+</script>
+</body>
+</html>
