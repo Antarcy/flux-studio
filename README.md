@@ -12,6 +12,16 @@ A clean, optimized local platform for generating pictures with the installed
 * Hover any setting for an explanation (tooltips), cute animated loading bar with
   live progress, gallery, seed control, batches.
 
+## Screenshots
+
+**Home — Flux image generation**
+
+![Flux Studio home — prompt, controls and gallery](assets/home.png)
+
+**3D Studio — TRELLIS 2 image-to-3D asset generator**
+
+![Flux Studio 3D Studio — generator panel, stage and asset library](assets/3d.png)
+
 Everything the platform creates lives in this folder:
 
 ```
