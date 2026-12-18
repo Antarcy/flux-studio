@@ -492,7 +492,7 @@ async function api(path, method = 'GET', body = null) {
   const res = await fetch(path, opt);
   let data = null;
   try { data = await res.json(); } catch { /* empty body */ }
-  if (!res.ok) throw new Error((data && data.error) || `Request failed (HTTP ${res.status})`);
+  if (!res.ok) { const e = new Error((data && data.error) || `Request failed (HTTP ${res.status})`); e.status = res.status; throw e; }
   return data;
 }
 
@@ -529,6 +529,13 @@ const S = {
   viewing: null,         // record currently in the viewer
   wire: false,
 };
+
+/* The active 3D job id survives page switches / reloads via localStorage, so
+   browsing away never "loses" a running generation. */
+const JOB3D_KEY = "fluxstudio.activeJob3d";
+const saveActiveJob  = id => { try { localStorage.setItem(JOB3D_KEY, id); } catch {} };
+const clearActiveJob = () => { try { localStorage.removeItem(JOB3D_KEY); } catch {} };
+const readActiveJob  = () => { try { return localStorage.getItem(JOB3D_KEY); } catch { return null; } };
 
 /* cached hot-path elements */
 const elJobPhase = $('#jobPhase'), elJobFill = $('#jobFill'), elJobPct = $('#jobPct'),
@@ -871,6 +878,7 @@ async function generate() {
   try {
     const r = await api('/api/3d/generate', 'POST', body);
     S.jobId = r.job_id;
+    saveActiveJob(S.jobId);
     S.pollFails = 0;
     updateGenBtn();
     pollJob();
@@ -904,8 +912,11 @@ function pollJob() {
     if (job.state === 'error') return onJobError(job);
     if (job.state === 'cancelled') return onJobCancelled();
     S.pollTimer = setTimeout(pollJob, 900);
-  }).catch(() => {
+  }).catch(e => {
     if (S.jobId !== id) return;
+    if (e && e.status === 404) {           // server restarted; job is gone for good
+      return onJobError({ error: 'That job is no longer on the server — start a new one.' });
+    }
     if (++S.pollFails >= 6) {
       return onJobError({ error: 'Lost contact with the server — is Flux Studio still running?' });
     }
@@ -931,6 +942,7 @@ function renderJob(job) {
 
 function onJobDone(job) {
   S.jobId = null;
+  clearActiveJob();
   updateGenBtn();
   refreshStatus().catch(() => {});              // engine state may have changed
   const rec = job.asset;
@@ -945,6 +957,7 @@ function onJobDone(job) {
 
 function onJobError(job) {
   S.jobId = null;
+  clearActiveJob();
   updateGenBtn();
   $('#errMsg').textContent = (job && job.error) || 'The engine hit an error while generating.';
   showState('error');
@@ -952,6 +965,7 @@ function onJobError(job) {
 
 function onJobCancelled() {
   S.jobId = null;
+  clearActiveJob();
   updateGenBtn();
   showState(S.viewing ? 'viewer' : 'empty');
   toast('Job cancelled');
@@ -1264,8 +1278,32 @@ window.addEventListener('pagehide', () => {
 });
 
 /* ============================== boot ============================== */
+/* Re-attach to a 3D job still in flight after a page switch / reload, so
+   browsing away never strands (or appears to cancel) a running generation. */
+async function resumeActiveJob() {
+  if (S.jobId) return;
+  let id = readActiveJob();                       // fast path: the id we saved
+  if (!id) {                                      // fallback: ask the server
+    try {
+      const r = await api('/api/job/active');
+      if (r && r.job && r.job.kind === '3d2') id = r.job.job_id;   // 3D jobs only
+    } catch {}
+  }
+  if (!id || S.jobId) return;
+  S.jobId = id;
+  S.pollFails = 0;
+  lastPhase = null; lastPct = -1;
+  elJobPhase.textContent = 'queuing…';
+  elJobFill.style.width = '3%';
+  elJobPct.textContent = '';
+  elJobBar.setAttribute('aria-valuenow', '0');
+  showState('busy');
+  updateGenBtn();
+  pollJob();
+}
 showState('empty');
 updateGenBtn();
+resumeActiveJob();
 statusLoop();                                     // passive — never wakes the engine
 loadGallery().catch(() =>
   toast('Could not load the asset gallery — is the server running?', true));

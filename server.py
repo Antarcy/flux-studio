@@ -840,10 +840,11 @@ class Job:
     created: float = field(default_factory=time.time)
 
     def public(self) -> dict:
+        is3d = self.params.get("kind") == "3d2"
         out = {"job_id": self.id, "state": self.state, "progress": self.progress,
                "phase": self.phase, "error": self.error, "images": self.images,
-               "usage": self.usage}
-        if self.params.get("kind") == "3d2":
+               "usage": self.usage, "kind": "3d2" if is3d else "image"}
+        if is3d:
             out["asset"] = self.asset
         return out
 
@@ -1653,6 +1654,22 @@ async def route_job(request: web.Request) -> web.Response:
     return web.json_response(job.public())
 
 
+async def route_active_job(request: web.Request) -> web.Response:
+    """The job a freshly-loaded page should re-attach to: the one running now,
+    else the oldest still-queued one. Null when nothing is in flight. This is
+    what lets a page switch / reload resume tracking instead of losing the job.
+    Registered BEFORE /api/job/{id} so 'active' isn't swallowed as an id."""
+    studio: Studio = request.app["studio"]
+    job = studio.current
+    if job is not None and job.state in ("done", "error", "cancelled"):
+        job = None
+    if job is None:
+        queued = [j for j in studio.jobs.values() if j.state == "queued"]
+        if queued:
+            job = min(queued, key=lambda j: j.created)
+    return web.json_response({"job": job.public() if job else None})
+
+
 async def route_cancel(request: web.Request) -> web.Response:
     studio: Studio = request.app["studio"]
     job = studio.jobs.get(request.match_info["id"])
@@ -1761,6 +1778,7 @@ def build_app() -> web.Application:
     app.router.add_post("/api/3d/delete", route_3d_delete)
     app.router.add_get("/gallery3d/{name}", route_gallery3d_file)
     app.router.add_get("/vendor/{path:.*}", route_vendor)
+    app.router.add_get("/api/job/active", route_active_job)   # before {id}!
     app.router.add_get("/api/job/{id}", route_job)
     app.router.add_post("/api/job/{id}/cancel", route_cancel)
     app.router.add_post("/api/engine/stop", route_engine_stop)

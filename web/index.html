@@ -456,6 +456,13 @@ let pollTimer = null;
 let phraseTimer = null;
 let engineOk = false;
 
+/* The active job id survives page switches / reloads via localStorage, so
+   navigating away never "loses" a running generation. */
+const JOB_KEY = "fluxstudio.activeJob";
+const saveActiveJob  = id => { try { localStorage.setItem(JOB_KEY, id); } catch {} };
+const clearActiveJob = () => { try { localStorage.removeItem(JOB_KEY); } catch {} };
+const readActiveJob  = () => { try { return localStorage.getItem(JOB_KEY); } catch { return null; } };
+
 const CUTE = [
   "warming up the model…", "mixing pigments…", "teaching pixels to purr…",
   "whispering to the diffusion fairy…", "untangling dream threads…",
@@ -475,7 +482,7 @@ async function api(path, opts){
   const r = await fetch(path, opts);
   let body = null;
   try { body = await r.json(); } catch {}
-  if (!r.ok) throw new Error((body && body.error) || ("HTTP " + r.status));
+  if (!r.ok){ const e = new Error((body && body.error) || ("HTTP " + r.status)); e.status = r.status; throw e; }
   return body;
 }
 
@@ -672,6 +679,7 @@ $("go").addEventListener("click", async () => {
       body: JSON.stringify(payload),
     });
     jobId = res.job_id;
+    saveActiveJob(jobId);
     $("go").disabled = true;
     $("go").textContent = "In queue… 🐾";
     startLoading();
@@ -730,9 +738,18 @@ function schedulePoll(){
 async function pollJob(){
   if (!jobId) return;
   let job = null;
-  try { job = await api("/api/job/" + jobId); } catch {}
+  try { job = await api("/api/job/" + jobId); }
+  catch (e){
+    if (e && e.status === 404){        // server restarted; this job is gone for good
+      stopPolling(); stopLoading();
+      $("go").disabled = false; $("go").textContent = "Generate ✨";
+      toast("That job is no longer on the server — start a new one.", true);
+      return;
+    }
+    schedulePoll();                    // transient network blip; retry next tick
+    return;
+  }
   schedulePoll();   // chain to the next tick (stopPolling cancels it on done)
-  if (!job) return; // transient; retry next tick
   setProgress(job.progress, job.phase);
   if (job.usage){ lastUsage = job.usage; setUsageSub(); }   // live usage while running
   if (job.state === "done"){
@@ -753,7 +770,7 @@ async function pollJob(){
     toast("Cancelled");
   }
 }
-function stopPolling(){ clearTimeout(pollTimer); jobId = null; }
+function stopPolling(){ clearTimeout(pollTimer); jobId = null; clearActiveJob(); }
 
 /* ============================== result + gallery ============================== */
 function showResult(img){
@@ -834,8 +851,28 @@ $("lightbox").addEventListener("click", e => { if (e.target.id === "lightbox") c
 window.addEventListener("keydown", e => { if (e.key === "Escape") closeLightbox(); });
 
 /* ============================== boot ============================== */
+/* Re-attach to a job that is still in flight after a page switch / reload, so
+   browsing away never strands (or appears to cancel) a running generation. */
+async function resumeActiveJob(){
+  if (jobId) return;
+  let id = readActiveJob();                       // fast path: the id we saved
+  if (!id){                                       // fallback: ask the server
+    try {
+      const r = await api("/api/job/active");
+      if (r && r.job && r.job.kind !== "3d2") id = r.job.job_id;  // image jobs only
+    } catch {}
+  }
+  if (!id || jobId) return;
+  jobId = id;
+  $("go").disabled = true;
+  $("go").textContent = "In queue… 🐾";
+  startLoading();
+  schedulePoll();
+  toast("Reconnected to your job 🔗");
+}
 refreshStatus();
 refreshGallery();
+resumeActiveJob();
 setInterval(refreshStatus, 10000);
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden){ refreshStatus(); if (jobId) schedulePoll(); }
